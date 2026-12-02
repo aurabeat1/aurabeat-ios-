@@ -2,250 +2,191 @@
 
 <br/>
 
-<img src=".github/assets/icon.png" alt="AuraBeat app icon" width="160" />
+<img src=".github/assets/icon.png" alt="AuraBeat app icon" width="148" />
 
 # AuraBeat for iOS
 
-### A YouTube Music client for iPhone and iPad, ported from BitChord for Android
+### Native SwiftUI YouTube Music & Lossless Audio Client for iPhone and iPad
 
 <br/>
 
-[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbitchord.hero154.com%2Fsource.json&query=%24.apps%5B0%5D.versions%5B0%5D.version&label=version&style=for-the-badge&labelColor=0d1117&color=e5404f)](#install)
-[![License](https://img.shields.io/github/license/maanya145/BitChord-iOS?style=for-the-badge&labelColor=0d1117)](LICENSE)
-[![Platform](https://img.shields.io/badge/iOS-17%2B-0d1117?style=for-the-badge)](#requirements)
+[![Platform](https://img.shields.io/badge/iOS-17%2B-0d1117?style=for-the-badge&logo=apple&logoColor=FEDBB3)](#requirements)
+[![Swift](https://img.shields.io/badge/Swift-6-0d1117?style=for-the-badge&logo=swift&logoColor=FEDBB3)](#building-from-source)
+[![License](https://img.shields.io/github/license/aurabeat1/aurabeat-ios-?style=for-the-badge&labelColor=0d1117&color=FEDBB3)](#license)
 
 <br/>
 
-[Install](#install) · [Features](#features) · [Building from source](#building-from-source) · [Contributing](#contributing) · [Credits](#credits) · [Disclaimer](#disclaimer-and-legal-notice)
+[Features](#features) · [Requirements](#requirements) · [Building from Source](#building-from-source) · [Command Line & CI](#command-line) · [Project Layout](#project-layout) · [Credits](#credits) · [Disclaimer](#disclaimer-and-legal-notice)
 
 </div>
 
 > [!IMPORTANT]
-> AuraBeat is not affiliated with, endorsed by, or connected to YouTube, Google or Apple in any way. Use it at your own discretion.
+> AuraBeat is an independent open-source audio client and is not affiliated with, endorsed by, or connected to YouTube, Google, or Apple in any way. Use it at your own discretion.
 
 ---
 
-## What this is
+## Overview
 
-This repository holds the iOS port of [BitChord](https://github.com/kushagrasinghx/BitChord), the open-source YouTube Music client for Android by [Kushagra Singh](https://github.com/kushagrasinghx). It is a native SwiftUI app for iPhone and iPad that follows the Android app screen for screen, currently tracking BitChord for Android 1.8.
+**AuraBeat for iOS** is a native SwiftUI music player for iPhone and iPad, originally ported from [BitChord for Android](https://github.com/kushagrasinghx/BitChord) and extended with high-resolution PCM/Float32 output diagnostics, adjustable stereo widening, pre-configured lossless source support, and a custom visual identity.
 
-Where iOS cannot do what Android does, the port uses the closest iOS equivalent or leaves the feature out. The [porting notes](docs/PORTING.md) list each feature, the Android source it comes from, and the tests that cover it. The Android app remains the upstream project. Bugs in the iOS app belong here; bugs in the Android app belong [upstream](https://github.com/kushagrasinghx/BitChord/issues).
+Where iOS differs from Android, AuraBeat uses native Apple frameworks (`AVFoundation`, `CoreAudio`, `SwiftUI`, `WidgetKit`, `CarPlay`) and tracks porting decisions in [docs/PORTING.md](docs/PORTING.md).
 
-<!-- Screenshots: no iOS screenshots exist yet. Add them here once taken. -->
+---
 
 ## Features
 
-### Playback
+### Playback & High-Resolution Audio
 
-- Search, browse and play the YouTube Music catalogue: Home, Explore, moods and genres, artist, album and playlist pages.
-- Separate streaming quality for Wi-Fi and mobile data, plus a Dolby Atmos option.
-- Optional add-on sources for lossless and Atmos streams, with YouTube Music as the fallback. Sources can be added, tested and reordered.
-- Crossfade from 0 to 12 seconds, and Automix, which plans each transition from the beat grid and vocal activity of both tracks.
-- Loudness normalization, skip silence, stereo widening and a built-in equalizer.
-- A sleep timer: 15, 30, 45 or 60 minutes, or the end of the current track.
-- An on-device song cache with an adjustable size limit.
-- Stats for nerds on the now playing screen: codec, bitrate and the audio pipeline.
+- **Direct Source Streaming & Lossless Add-on:** Direct source streaming enabled by default, pre-seeded with the **AuraBeat Lossless** add-on source and automatic YouTube Music fallback. Custom add-on and JioSaavn sources can be added, tested, and reordered.
+- **Audio Output Quality & Diagnostics:** Choose between **Auto (Recommended)**, **PCM 16-bit**, **PCM 24-bit**, **PCM 32-bit Integer**, and **PCM 32-bit Float**. Inspect source codec, sample rate, bit depth, internal Float32 DSP processing, active Core Audio hardware rate/bit depth, and resampling status in the live **Audio Diagnostics** sheet.
+- **Dolby Atmos Protection:** Multichannel and Dolby Atmos streams preserve spatial passthrough when supported by the active route instead of being forced through stereo DSP.
+- **Spatial Audio (100%–500%):** Real-time stereo widening with adjustable **Stereo Expand** strength from `100%` to `500%`, plus cross-feed delay.
+- **Automix & Crossfade:** Beat-grid and vocal-aware **Automix** transitions (enabled by default) powered by on-device ONNX models, plus manual crossfade (`0–12 s`).
+- **DSP & Tools:** 7-band equalizer (Dynamic & Manual modes), loudness normalization, skip silence, playback speed (`0.5×–2×`), sleep timer, on-device audio cache, and **Stats for Nerds** on the Now Playing screen.
 
 ### Lyrics
 
-- Synced lyrics with line and word highlighting, gathered from several providers: LRCLIB, Musixmatch, Genius, KuGou, PaxSenix, BetterLyrics, BiniLyrics, LyricsPlus, SimpMusic, Unison, Megalobiz and YouTube Music.
-- Choose and reorder providers, adjust the timing offset, and translate lyrics into another language.
-- Share selected lines as an image card.
-- Lyrics are kept on the device per track.
+- Synced line and syllable/word-level lyrics from 12+ providers: LRCLIB, Musixmatch, Genius, KuGou, PaxSenix, BetterLyrics, BiniLyrics, LyricsPlus, SimpMusic, Unison, Megalobiz, and YouTube Music.
+- Reorder and toggle providers, adjust timing offset, translate lyrics, and share selected lines as styled image cards.
 
-### Library and offline
+### Library, Offline & Network Shares
 
-- Sign in with a Google account for your YouTube Music library, playlists and history. You can add several accounts and switch between personal and brand profiles.
-- Download tracks for offline play, with metadata and lyrics written into the file.
-- Import your own audio files from the Files app.
-- Play music from SMB and WebDAV shares on your network.
-- Export and import settings and listening history as a JSON file.
+- Multi-account Google / YouTube Music sign-in (personal and brand profiles) for playlists, library, and listening history.
+- Offline track downloads with embedded metadata and lyrics.
+- Local audio imports from the Files app, plus **SMB** and **WebDAV** network share streaming.
+- Export and import settings and listening history as JSON backups.
 
-### Look and feel
+### Look, Feel & Integrations
 
-- Animated cover art from Apple Music, Tidal, Spotify and a community index, on the player and on the lock screen.
-- Player colours and background taken from the album artwork.
-- A landscape player layout and iPad support.
-- Five app icons to choose from in Settings.
-- The interface is available in 16 languages.
+- **5 App Icon Styles:** Primary Peach/Black, Glass Dark, Glass Clear, Glass Clear Dark, and Monochrome.
+- Dynamic album-art theming, animated artwork (Apple Music, Tidal, Spotify, community canvas), landscape player, and iPad support across 16 languages.
+- **Listen Together** live listening rooms via code, link, or QR code.
+- **Replay** listening statistics with shareable posters.
+- **Scrobbling & Presence:** Last.fm, ListenBrainz, and Discord Rich Presence.
+- **System Integration:** Lock Screen / Control Center media controls, Home Screen widgets (`small` & `medium`), Share Extension, App Intents, and CarPlay (requires Apple's CarPlay audio entitlement).
 
-### Social and integrations
-
-- Listen Together: host a listening party and invite others with a code, a link or a QR code.
-- Replay: listening statistics by period, with a shareable poster.
-- Scrobbling to Last.fm and ListenBrainz.
-- Discord Rich Presence with in-app Discord sign-in, showing the track, artist, progress and audio quality.
-
-### System
-
-- Lock screen and Control Center controls.
-- Three Home Screen widgets, in small and medium sizes.
-- A Share extension that opens YouTube and YouTube Music links in BitChord.
-- App Intents for playback.
-- A CarPlay interface. It needs Apple's CarPlay audio entitlement, which the project does not carry.
+---
 
 ## Requirements
 
-- iPhone or iPad running iOS 17 or later.
-- A sideloading tool such as AltStore or SideStore. BitChord is not on the App Store.
+- iPhone or iPad running **iOS 17.0+**
+- A Mac with **Xcode** (Swift 6 toolchain) to build from source, or a sideloading tool such as AltStore / SideStore to install a built `.ipa`
 
-## Install
+---
 
-BitChord is distributed as an IPA through a sideloading source.
+## Building from Source
 
-1. Install AltStore, SideStore or another app that reads AltStore sources.
-2. Add this source:
-
-   ```
-   https://bitchord.hero154.com/source.json
-   ```
-
-3. Install BitChord from the source.
-
-To update, install the new version over the old one. Downloads, library and settings carry over.
-
-## Building from source
-
-### What you need
-
-- A Mac with Xcode 27.
-- An Apple ID if you want to run the app on a device. The simulator needs no signing setup.
-
-### Open the project
+### 1. Clone & Open Workspace
 
 ```sh
-git clone https://github.com/maanya145/BitChord-iOS.git bitchord-ios
-cd bitchord-ios
+git clone https://github.com/aurabeat1/aurabeat-ios-.git aurabeat-ios
+cd aurabeat-ios
 open AuraBeat.xcworkspace
 ```
 
-Open the workspace, not the `.xcodeproj`. It contains the app project and the `AuraBeatKit` package. Pick the `BitChord` scheme. Xcode resolves the two Swift package dependencies on first open.
+Open `AuraBeat.xcworkspace` (not `App/AuraBeat.xcodeproj` directly) so Xcode loads both the app targets and the local `AuraBeatKit` Swift package, then select the **`AuraBeat`** scheme.
 
-### Signing for a device
+### 2. Signing for a Physical Device
 
-The project uses automatic signing with no team set, and the maintainer's identifiers. To run on your own device:
+The Simulator requires no signing configuration. To run on a physical iPhone or iPad:
 
-1. Select your team under Signing & Capabilities for the `BitChord`, `BitChordWidgetExtension` and `BitChordShareExtension` targets.
-2. Change the bundle identifiers to a prefix you own. The app is `com.music.aurabeat`, the widget is `com.music.aurabeat.widget` and the Share extension is `com.music.aurabeat.share`. The extensions must keep the app's identifier as their prefix.
-3. Change the app group `group.com.music.aurabeat` in the three files under `App/Config/*.entitlements` and in `App/Shared/SharedConstants.swift`. The widget and the Share extension read the app's data through this group.
+1. Select your Development Team under **Signing & Capabilities** for `AuraBeat`, `AuraBeatWidgetExtension`, and `AuraBeatShareExtension`.
+2. Update the bundle identifiers to a prefix you own (`com.music.aurabeat`, `com.music.aurabeat.widget`, `com.music.aurabeat.share`).
+3. Update the App Group (`group.com.music.aurabeat`) in `App/Config/*.entitlements` and `App/Shared/SharedConstants.swift`.
 
-Do not commit these changes in a pull request.
+### 3. Optional Build Keys
 
-### Optional keys
-
-The app reads two optional build settings, `LASTFM_API_KEY` and `LASTFM_API_SECRET`, into its `Info.plist`. Without them the app builds and runs, but Last.fm sign-in and scrobbling and the genre chart in Replay stay unavailable. To use them, get a key from [Last.fm](https://www.last.fm/api/account/create) and pass both on the command line:
+`LASTFM_API_KEY` and `LASTFM_API_SECRET` can be passed at build time for Last.fm sign-in, scrobbling, and Replay genre charts:
 
 ```sh
-xcodebuild -workspace AuraBeat.xcworkspace -scheme BitChord \
+xcodebuild -workspace AuraBeat.xcworkspace -scheme AuraBeat \
   -destination 'generic/platform=iOS Simulator' \
   LASTFM_API_KEY=your_key LASTFM_API_SECRET=your_secret build
 ```
 
-In Xcode, add them as user-defined build settings on the `BitChord` target, and keep them out of commits. No `.xcconfig` file is attached to the project.
+---
 
-The PaxSenix lyrics key is entered in the app under the lyrics sources, not at build time.
+## Command Line
 
-### Command line
-
-The scripts in `scripts/` wrap the common builds. They can be run from any directory.
+Helper scripts in `scripts/` wrap common build, test, and packaging tasks:
 
 ```sh
-scripts/kit-test.sh                      # AuraBeatKit tests on the Mac, no simulator
-scripts/kit-test.sh --filter LyricsTests # one module's tests
-scripts/kit-build-ios.sh                 # compile AuraBeatKit for the iOS Simulator
-scripts/app-build.sh                     # compile the app, extensions and test bundles
-scripts/sim-test.sh                      # run the BitChord test plan on the "iPhone 16" simulator
-scripts/make-ipa.sh                      # build an unsigned Release IPA in build/
-scripts/verify-ipa.sh build/<file>.ipa   # check an IPA's signature and app-group entitlements
+scripts/kit-test.sh                      # Run AuraBeatKit tests on macOS (no simulator)
+scripts/kit-test.sh --filter LyricsTests # Run a specific test target
+scripts/kit-build-ios.sh                 # Build AuraBeatKit for iOS Simulator
+scripts/app-build.sh                     # Build app, extensions, and test bundles
+scripts/sim-test.sh                      # Run AuraBeat.xctestplan on iOS Simulator
+scripts/make-ipa.sh                      # Build an unsigned Release IPA in build/
+scripts/verify-ipa.sh build/<file>.ipa   # Verify IPA signature and app-group entitlements
 ```
 
-The scripts use `/Applications/Xcode.app` unless `DEVELOPER_DIR` is set. `JOBS=n` sets the number of parallel compile jobs. `BITCHORD_SIM_NAME` picks a different simulator for `sim-test.sh`, and extra arguments go to `xcodebuild`, for example `scripts/sim-test.sh -only-testing:AuraBeatTests`.
+- Set `DEVELOPER_DIR` to target a specific Xcode installation (defaults to `/Applications/Xcode.app`).
+- Set `JOBS=n` to control parallel compile jobs.
+- Tests hitting live remote services are skipped unless `AURABEAT_LIVE_TESTS=1` is set.
 
-Tests that call real services are skipped unless `AURABEAT_LIVE_TESTS=1` is set, so the default run works offline.
+---
 
-## Project layout
+## Project Layout
 
-```
-AuraBeat.xcworkspace      open this
+```text
+AuraBeat.xcworkspace      Xcode workspace (open this)
 App/
-  AuraBeat.xcodeproj      app, widget, Share extension and app-hosted test targets
-  BitChord/               the SwiftUI app: screens, navigation, CarPlay, App Intents
-  BitChordWidget/         Home Screen widgets
-  BitChordShare/          Share extension
-  Shared/                 code compiled into the app and both extensions
-  AuraBeatTests/          app-hosted unit and view model tests
+  AuraBeat.xcodeproj      App, widget, Share extension, and app test targets
+  AuraBeat/               SwiftUI app, features, CarPlay, App Intents, and .icon assets
+  AuraBeatWidget/         Home Screen widgets
+  AuraBeatShare/          Share extension
+  Shared/                 Code shared between the app and extensions
+  AuraBeatTests/          App-hosted unit and view-model tests
   AuraBeatUITests/        UI and end-to-end tests
-  Config/                 Info.plists and entitlements
-  AuraBeat.xctestplan     the scheme's test plan: AuraBeatTests and every AuraBeatKit test target
-  BitChordE2E.xctestplan  the UI tests, some of which need the network
-AuraBeatKit/              Swift package with all non-UI logic, one module per subsystem
+  Config/                 Info.plist files and entitlements
+  AuraBeat.xctestplan     Main test plan
+  AuraBeatE2E.xctestplan  UI/E2E test plan
+AuraBeatKit/              Local Swift package containing all core/audio modules
   Sources/
-    BitChordCore          shared models, settings, HTTP and logging
-    InnerTube             YouTube Music API client, parser and Google sign-in
-    StreamResolution      turns a video id into a playable audio stream
-    Sources               add-on and JioSaavn sources, matching and fallback to YouTube
-    PlaybackQueue         queue, shuffle, autoplay, history and sleep timer
-    PlaybackPolicy        quality choice, upgrades, fallbacks and stats for nerds
-    Playback              the AVPlayer engine, crossfade and system media controls
-    AudioCache            on-disk cache for streamed audio
-    AudioDSP              equalizer, loudness, skip silence and spatial audio
-    Automix               transition planning with the beat and vocal models
+    AuraBeatCore          Shared models, settings, HTTP, and logging
+    InnerTube             YouTube Music API client, parser, and Google sign-in
+    StreamResolution      Video ID to playable audio stream resolution
+    Sources               Add-on & JioSaavn sources, matching, and YouTube fallback
+    PlaybackQueue         Queue, shuffle, autoplay, history, and sleep timer
+    PlaybackPolicy        Quality selection, audio output status, pipeline, and stats
+    Playback              AVPlayer engine, crossfade, and system media controls
+    AudioCache            On-disk audio stream cache
+    AudioDSP              Equalizer, loudness, skip silence, and 100%–500% spatial audio
+    Automix               Beat-grid and vocal-aware transition planning
     AutomixAnalyzer       C++ audio analyzer behind a C header
-    Lyrics                lyrics providers, parsing, storage and translation
-    Downloads             offline downloads, tagging and Files imports
+    Lyrics                Lyrics providers, parsing, storage, and translation
+    Downloads             Offline downloads, tagging, and Files imports
     NetworkLibrary        SMB and WebDAV libraries
     ListenTogether        Listen Together client and invite links
-    Integrations          Last.fm, ListenBrainz and Discord
-    Replay                listening statistics and backup
-    Canvas                animated cover art lookups
-    Theming               colours taken from artwork
-    BitChordTestSupport   test helpers, never shipped
-  Tests/                  one test target per module
-scripts/                  build, test and packaging scripts
-docs/PORTING.md           feature checklist and porting decisions
+    Integrations          Last.fm, ListenBrainz, and Discord Rich Presence
+    Replay                Listening statistics and JSON backup
+    Canvas                Animated cover art lookups
+    Theming               Artwork-derived dynamic color themes
+    AuraBeatTestSupport   Shared test helpers (not shipped)
+  Tests/                  Unit tests per module
+addon-server/             Optional add-on server implementation & fixtures
+scripts/                  Build, test, and IPA packaging scripts
+docs/PORTING.md           Feature checklist and Android-to-iOS porting notes
 ```
 
-The top of `AuraBeatKit/Package.swift` lists the Android source each module ports. Android paths in code comments are relative to `app/src/main/java/com/music/bitchord/` in the [upstream repository](https://github.com/kushagrasinghx/BitChord).
-
-## Contributing
-
-Contributions are welcome. Read the [contributing guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md) before you open a pull request. Pull requests target `main`. For anything larger than a bug fix, open an issue first.
+---
 
 ## Credits
 
-### AuraBeat for Android
+- **Upstream Project:** Ported from [BitChord](https://github.com/kushagrasinghx/BitChord) by [Kushagra Singh](https://github.com/kushagrasinghx) (GPL-3.0) and its [contributors](https://github.com/kushagrasinghx/BitChord/graphs/contributors).
+- **Lyrics Animation & Services:** [binimum/am-lyrics](https://github.com/binimum/am-lyrics) and the community-maintained lyrics & canvas services.
+- **Third-Party Libraries & Models:** See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for full license details (including AMSMB2, ONNX Runtime, Orchard, Beat This!, and Open-Unmix).
 
-This app is a port of [BitChord](https://github.com/kushagrasinghx/BitChord) by [Kushagra Singh](https://github.com/kushagrasinghx), licensed under GPL-3.0. The design, the features and most of the behaviour come from that project, and the Android source is the reference for every module here. If you like the app, support the [upstream project](https://github.com/kushagrasinghx/BitChord).
+---
 
-Thanks also to the [contributors to BitChord for Android](https://github.com/kushagrasinghx/BitChord/graphs/contributors).
+## Disclaimer and Legal Notice
 
-### Credited by the Android project
+AuraBeat for iOS is an independent, community-driven third-party audio player and client. It is not associated with Google LLC, YouTube, YouTube Music, or Apple Inc.
 
-- [binimum](https://github.com/binimum/am-lyrics) for the Apple-style lyrics animation, which the iOS lyrics view ports from Android. binimum also runs the BiniLyrics and LyricsPlus services the app reads lyrics from.
-
-### Third-party code and models
-
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists every third-party work in this repository or linked into the app, with its licence. In short:
-
-- [AMSMB2](https://github.com/amosavian/AMSMB2), which wraps libsmb2 (LGPL-2.1), for SMB shares.
-- [ONNX Runtime](https://github.com/microsoft/onnxruntime-swift-package-manager) (MIT) to run the Automix models.
-- [Orchard](https://github.com/SFG5453/Orchard) by SFG545. The Automix analyzer and several Automix files are ported from Orchard through BitChord for Android and stay under AGPL-3.0.
-- The Beat This! beat model by CPJKU and the Open-Unmix vocals model by Inria and SigSep.
-- Stream resolution follows NewPipe Extractor, InnerTubeX and zemer-cipher; the Discord integration ports Kizzy; the artwork colours port AndroidX Palette and ColorUtils.
-
-### Services
-
-Lyrics come from LRCLIB, Musixmatch, Genius, KuGou, PaxSenix, BetterLyrics, BiniLyrics, LyricsPlus, SimpMusic, Unison, Megalobiz and YouTube Music. Animated covers come from Apple Music, Tidal, Spotify and a community canvas index. Listen Together uses the BitChord Listen Together backend from the Android project. Thanks to the people who run these services.
-
-## Disclaimer and legal notice
-
-AuraBeat for iOS is an independent, community-driven third-party audio player and client. It is not associated with Google LLC, YouTube, YouTube Music, Apple Inc. or any of their parent companies.
-
-- **No media hosting.** BitChord does not host, upload or store copyrighted music. It plays files you import, files on your own network shares, and streams from public or user-authenticated APIs.
-- **Fair use and API usage.** This software is made for personal research, education and fair use. You are responsible for making sure your use complies with your local copyright laws and the YouTube Terms of Service.
-- **No guarantee of service.** BitChord does not guarantee that any third-party platform will keep working with it.
-- **Copyleft.** BitChord is free software under GPL-3.0. Anyone may sell or redistribute copies, but every distribution must come with the corresponding source under the same license.
+- **No media hosting:** AuraBeat does not host, upload, or store copyrighted music. It plays local files, personal network shares, and streams from public or user-authenticated APIs.
+- **Fair use & compliance:** Provided for personal research, education, and fair use. You are responsible for complying with local copyright laws and third-party Terms of Service.
+- **No warranty:** No guarantee is made that third-party services or APIs will remain compatible.
 
 ## License
 
-AuraBeat for iOS is licensed under the [GNU General Public License v3.0](LICENSE). It is a port of BitChord for Android, which is GPL-3.0, so the port carries the same license. The files ported from Orchard remain under the [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0.txt), as their headers state. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list.
+Free software licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for details.
