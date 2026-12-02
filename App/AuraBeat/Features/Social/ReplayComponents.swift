@@ -148,19 +148,61 @@ struct ReplayWalletCard: View {
     }
 }
 
-/// The AuraBeat mark as the app draws it on iOS (no vector logo ships in the asset catalog).
+/// The AuraBeat circular 3-wave mark.
 struct ReplayLogo: View {
     var height: CGFloat
 
     var body: some View {
-        Image(systemName: ReplayLogo.symbol)
-            .font(.system(size: height * 0.9, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(height: height)
-            .accessibilityHidden(true)
+        Canvas { context, size in
+            context.withCGContext { cg in
+                Self.draw(in: cg, rect: CGRect(origin: .zero, size: size))
+            }
+        }
+        .frame(width: height, height: height)
+        .accessibilityHidden(true)
     }
 
-    nonisolated static let symbol = "waveform.circle.fill"
+    static func draw(in cg: CGContext, rect: CGRect) {
+        let side = min(rect.width, rect.height)
+        guard side > 0 else { return }
+        let s = side / 620.0
+        let origin = CGPoint(x: rect.midX - side / 2, y: rect.midY - side / 2)
+
+        cg.saveGState()
+        cg.setFillColor(UIColor.black.cgColor)
+        cg.fillEllipse(in: CGRect(x: origin.x, y: origin.y, width: side, height: side))
+
+        let peach = UIColor(red: 254.0 / 255.0, green: 219.0 / 255.0, blue: 179.0 / 255.0, alpha: 1.0)
+        cg.setStrokeColor(peach.cgColor)
+        cg.setLineCap(.round)
+
+        let tilt = 7.0 * CGFloat.pi / 180.0
+        let midAngle = -CGFloat.pi / 2.0 + tilt
+        let arcCenter = CGPoint(
+            x: origin.x + (310.0 - 580.0 * cos(midAngle)) * s,
+            y: origin.y + (310.0 - 580.0 * sin(midAngle)) * s
+        )
+
+        let arcs: [(radius: CGFloat, halfSpanDeg: CGFloat, lineWidth: CGFloat)] = [
+            (682.0, 18.5, 54.0),
+            (580.0, 18.0, 44.0),
+            (488.0, 17.0, 36.0),
+        ]
+        for arc in arcs {
+            let halfSpan = arc.halfSpanDeg * CGFloat.pi / 180.0
+            cg.setLineWidth(arc.lineWidth * s)
+            cg.beginPath()
+            cg.addArc(
+                center: arcCenter,
+                radius: arc.radius * s,
+                startAngle: midAngle - halfSpan,
+                endAngle: midAngle + halfSpan,
+                clockwise: false
+            )
+            cg.strokePath()
+        }
+        cg.restoreGState()
+    }
 }
 
 /// The fill on every raised line: bright along the top edge, cooler below.
