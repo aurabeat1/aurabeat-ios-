@@ -1,4 +1,4 @@
-// swift-tools-version: 5.10
+// swift-tools-version: 6.1
 import PackageDescription
 
 // Every non-UI piece of the BitChord iOS port lives here, one module per
@@ -40,7 +40,7 @@ let modules: [(name: String, dependencies: [Target.Dependency])] = [
     ("AudioDSP", []),
     ("AudioCache", [core, "StreamResolution"]),
     ("PlaybackPolicy", [core]),
-    ("Playback", [core, "PlaybackQueue", "AudioDSP", "AudioCache", "PlaybackPolicy"]),
+    ("Playback", [core, "PlaybackQueue", "AudioDSP", "AudioCache", "PlaybackPolicy", .product(name: "AetherEngine", package: "AetherEngine")]),
     ("Automix", [core, "AudioDSP", "AutomixAnalyzer", onnxRuntime]),
     ("Lyrics", [core]),
     ("Downloads", [core]),
@@ -76,15 +76,17 @@ let moduleResources: [String: [Resource]] = [
 let package = Package(
     name: "AuraBeatKit",
     defaultLocalization: "en",
-    platforms: [.iOS(.v17), .macOS(.v14)],
+    platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
         .library(name: "AuraBeatKit", targets: modules.map(\.name)),
     ],
     // NetworkLibrary streams SMB shares through AMSMB2 (LGPL-2.1, wraps libsmb2);
-    // every other module stays dependency-free.
+    // Playback integrates AetherEngine (LGPL-3.0 with App Store exception) for auxiliary
+    // audio-only formats (e.g. TrueHD/DTS/Opus); every other module stays dependency-free.
     dependencies: [
         .package(url: "https://github.com/amosavian/AMSMB2.git", from: "4.0.0"),
         .package(path: "../Packages/onnxruntime-swift-package-manager"),
+        .package(url: "https://github.com/superuser404notfound/AetherEngine", .upToNextMinor(from: "7.78.0")),
     ],
     targets: modules.map { module in
         .target(name: module.name, dependencies: module.dependencies, resources: moduleResources[module.name])
