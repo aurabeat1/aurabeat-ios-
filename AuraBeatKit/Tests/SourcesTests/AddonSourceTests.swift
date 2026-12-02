@@ -706,13 +706,12 @@ final class AddonSourceTests: XCTestCase {
 
     func testBitChordAuthRejectionSurfacesClearMessage() async {
         server.route("/manifest.json", manifest())
-        server.route("/search", .init(
+        server.route("/search", .json(
+            #"{"error":"bitchord_auth","code":"missing","message":"This addon only works in the official BitChord app"}"#,
             status: 401,
             headers: [
-                "Content-Type": "application/json",
                 "WWW-Authenticate": #"BitChord realm="bitchord-addons", error="missing""#,
-            ],
-            body: Data(#"{"error":"bitchord_auth","code":"missing","message":"This addon only works in the official BitChord app"}"#.utf8)
+            ]
         ))
         let health = await source().health()
         XCTAssertEqual(health, .rejected("This addon requires BitChord Android app verification and cannot be used on iOS"))
