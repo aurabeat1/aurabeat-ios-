@@ -277,6 +277,14 @@ final class AddonClient: @unchecked Sendable {
                 return data
             case 404:
                 throw AddonError.notFound
+            case 401, 503:
+                if let http = response as? HTTPURLResponse, Self.isBitChordAuthRejection(response: http, body: data) {
+                    throw AddonError.rejected("This addon requires BitChord Android app verification and cannot be used on iOS")
+                }
+                if status >= 500 {
+                    throw AddonError.unavailable("HTTP \(status)")
+                }
+                throw AddonError.rejected("HTTP \(status)")
             // A 5xx is a bad minute and will be tried again next track; a 4xx is the app asking for
             // something it will never be given. The Sources screen renders the two differently.
             case 500...:
@@ -292,6 +300,18 @@ final class AddonClient: @unchecked Sendable {
                 throw AddonError.rejected("HTTP \(status)")
             }
         }
+    }
+
+    private static func isBitChordAuthRejection(response: HTTPURLResponse, body: Data) -> Bool {
+        if let challenge = response.value(forHTTPHeaderField: "WWW-Authenticate"),
+           challenge.trimmingCharacters(in: .whitespaces).lowercased().hasPrefix("bitchord") {
+            return true
+        }
+        if let json = JSONValue.parse(body)?.objectValue,
+           json["error"]?.stringValue == "bitchord_auth" {
+            return true
+        }
+        return false
     }
 
     /// Seconds to wait after a 429, from the header when it sent one.

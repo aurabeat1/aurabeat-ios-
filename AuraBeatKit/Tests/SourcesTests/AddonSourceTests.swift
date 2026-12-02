@@ -703,6 +703,20 @@ final class AddonSourceTests: XCTestCase {
         XCTAssertEqual(again.message, "Test Addon is already added")
         XCTAssertEqual(registry.configs.filter { $0.kind == .addon }.count, 1)
     }
+
+    func testBitChordAuthRejectionSurfacesClearMessage() async {
+        server.route("/manifest.json", manifest())
+        server.route("/search", .init(
+            status: 401,
+            headers: [
+                "Content-Type": "application/json",
+                "WWW-Authenticate": #"BitChord realm="bitchord-addons", error="missing""#,
+            ],
+            body: Data(#"{"error":"bitchord_auth","code":"missing","message":"This addon only works in the official BitChord app"}"#.utf8)
+        ))
+        let health = await source().health()
+        XCTAssertEqual(health, .rejected("This addon requires BitChord Android app verification and cannot be used on iOS"))
+    }
 }
 
 /// `XCTUnwrap` for an optional produced by an `await`.
