@@ -44,15 +44,15 @@ public final class AetherPlaybackAdapter {
     public private(set) var audioTrackCount: Int = 0
     public private(set) var activeAudioTrackIndex: Int?
 
-    private var engine: AetherEngine.AetherEngine?
-    private var cancellables: Set<AnyCancellable> = []
+    @ObservationIgnored private var engine: AetherEngine?
+    @ObservationIgnored private var cancellables: Set<AnyCancellable> = []
 
     public init() {}
 
     /// Lazily creates the underlying `AetherEngine` instance on first use.
-    public func ensureEngine() throws -> AetherEngine.AetherEngine {
+    public func ensureEngine() throws -> AetherEngine {
         if let engine { return engine }
-        let created = try AetherEngine.AetherEngine()
+        let created = try AetherEngine()
         bind(created)
         self.engine = created
         return created
@@ -67,7 +67,7 @@ public final class AetherPlaybackAdapter {
         let engine = try ensureEngine()
         lastErrorMessage = nil
         hasEnded = false
-        var options = AetherEngine.LoadOptions()
+        var options = LoadOptions()
         options.httpHeaders = httpHeaders
         options.suppressDisplayCriteria = true
         _ = try await engine.load(url: url, startPosition: startPosition, options: options)
@@ -113,7 +113,7 @@ public final class AetherPlaybackAdapter {
         activeAudioTrackIndex = nil
     }
 
-    private func bind(_ engine: AetherEngine.AetherEngine) {
+    private func bind(_ engine: AetherEngine) {
         cancellables.removeAll()
 
         engine.$state
