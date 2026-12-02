@@ -43,11 +43,11 @@ public struct AddonManifest: Decodable, Hashable, Sendable {
     }
 
     private static func lenientFlag(_ c: KeyedDecodingContainer<AnyCodingKey>, key: String) -> Bool {
-        let codingKey = AnyCodingKey(stringValue: key)
+        guard let codingKey = AnyCodingKey(stringValue: key) else { return false }
         if let b = try? c.decodeIfPresent(Bool.self, forKey: codingKey) { return b }
         if let i = try? c.decodeIfPresent(Int.self, forKey: codingKey) { return i == 1 }
         if let s = try? c.decodeIfPresent(String.self, forKey: codingKey) {
-            let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let trimmed = s.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines).lowercased()
             return trimmed == "true" || trimmed == "1"
         }
         return false
