@@ -44,7 +44,7 @@ enum SettingsRowID: String, CaseIterable, Hashable {
     // No header: the account and the party.
     case account, listenTogether
     // Audio quality
-    case source, onWifi, onMobileData, dolbyAtmos, directSourceStream
+    case source, onWifi, onMobileData, dolbyAtmos, directSourceStream, audioOutputQuality
     // Downloads
     case downloadQuality, downloadWifiOnly
     // Playback
@@ -63,7 +63,7 @@ enum SettingsRowID: String, CaseIterable, Hashable {
     // Language
     case appLanguage
     // Advanced
-    case smartVersionAlignment, showNerdStats, appIcon, keepDiagnosticLog, shareDiagnosticLog
+    case smartVersionAlignment, showNerdStats, audioDiagnostics, appIcon, keepDiagnosticLog, shareDiagnosticLog
 }
 
 /// One searchable setting: what somebody might type looking for it, and whether it is drawn as
@@ -166,6 +166,7 @@ enum SettingsCatalog {
                 row(.onMobileData, L10n.onMobileData, "cellular", "streaming quality"),
                 row(.dolbyAtmos, L10n.dolbyAtmos, "surround", "e-ac-3"),
                 row(.directSourceStream, L10n.directSourceStream, L10n.directSourceStreamSubtitle, "addon", "lossless", "atmos", "youtube", "fallback"),
+                row(.audioOutputQuality, "Audio Output Quality", "pcm", "16-bit", "24-bit", "32-bit", "float", "dac", "sample rate"),
             ]),
             SettingsGroupSpec(id: "downloads", header: L10n.downloads, rows: [
                 row(.downloadQuality, L10n.downloadQuality, "offline", "lossless"),
@@ -197,6 +198,7 @@ enum SettingsCatalog {
             SettingsGroupSpec(id: "advanced", header: L10n.advancedOptions, rows: [
                 row(.smartVersionAlignment, L10n.smartVersionAlignment, "alignment", "sync", "waveform", "video", "audio", "skit", "intro"),
                 row(.showNerdStats, L10n.showNerdStats, "debug", "bitrate", "codec"),
+                row(.audioDiagnostics, "Audio Diagnostics", "pcm", "sample rate", "bit depth", "hardware", "resampling", "dac"),
                 row(.keepDiagnosticLog, L10n.keepDiagnosticLog, "debug", "logs", "bug report", "support"),
             ] + (v.diagnosticLog ? [row(.shareDiagnosticLog, L10n.shareDiagnosticLog, "debug", "logs", "bug report", "support", "export")] : [])
               + (v.alternateIcons ? [row(.appIcon, L10n.appIcon, "icon", "launcher", "logo")] : [])),

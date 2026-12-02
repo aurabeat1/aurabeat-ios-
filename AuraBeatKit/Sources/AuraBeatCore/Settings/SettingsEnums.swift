@@ -255,3 +255,53 @@ public struct TransitionWindow: Codable, Hashable, Sendable {
         self.end = end
     }
 }
+
+/// Requested PCM / Float32 output quality mode for Core Audio playback.
+///
+/// iOS Core Audio's system mixer always runs internally in 32-bit Float; hardware DAC output
+/// bit depth is determined by the active route (e.g., 24-bit on USB/wired DACs, 16-bit on AirPlay).
+public enum AudioOutputQuality: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case auto = "AUTO"
+    case pcm16 = "PCM_16"
+    case pcm24 = "PCM_24"
+    case pcm32Int = "PCM_32_INT"
+    case pcm32Float = "PCM_32_FLOAT"
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .auto: return "Auto (Recommended)"
+        case .pcm16: return "PCM 16-bit"
+        case .pcm24: return "PCM 24-bit"
+        case .pcm32Int: return "PCM 32-bit Integer"
+        case .pcm32Float: return "PCM 32-bit Float"
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .auto: return "Preserves source format and hardware route capabilities"
+        case .pcm16: return "Signed 16-bit integer PCM"
+        case .pcm24: return "24-bit packed/native PCM (USB & wired DACs)"
+        case .pcm32Int: return "Signed 32-bit integer PCM"
+        case .pcm32Float: return "IEEE 754 32-bit floating-point processing"
+        }
+    }
+
+    public var bitDepth: Int? {
+        switch self {
+        case .auto: return nil
+        case .pcm16: return 16
+        case .pcm24: return 24
+        case .pcm32Int, .pcm32Float: return 32
+        }
+    }
+
+    public var isFloat: Bool { self == .pcm32Float }
+
+    /// Standard high-resolution PCM sample rates supported by Core Audio / USB DACs.
+    public static let supportedSampleRatesHz: [Int] = [
+        44_100, 48_000, 88_200, 96_000, 176_400, 192_000, 352_800, 384_000,
+    ]
+}

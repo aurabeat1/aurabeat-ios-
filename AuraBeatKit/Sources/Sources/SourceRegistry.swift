@@ -55,12 +55,15 @@ public final class SourceRegistry {
             SourcesLog.w("stored sources unreadable; keeping the file untouched this session", error: error)
             storeIsReadable = false
         }
-        let after = Self.sourcesForInit(loaded.sources, forceJioSaavnOff: !loaded.jioSaavnOptInV1)
+        let seedDefaultAddon = store != nil && !loaded.aurabeatLosslessSeedV1
+            && !loaded.sources.contains { AddonClient.normalizeBase($0.baseUrl) == Self.defaultLosslessAddon.baseUrl }
+        let initialSources = seedDefaultAddon ? [Self.defaultLosslessAddon] + loaded.sources : loaded.sources
+        let after = Self.sourcesForInit(initialSources, forceJioSaavnOff: !loaded.jioSaavnOptInV1)
         publish(after, persist: false)
         // Written in one go with the marker: a process dying between recording the marker and the
         // disabled source would otherwise let the next launch silently restore the old on state.
-        if storeIsReadable, after != loaded.sources || !loaded.jioSaavnOptInV1 {
-            store?.save(.init(sources: after, jioSaavnOptInV1: true))
+        if storeIsReadable, after != loaded.sources || !loaded.jioSaavnOptInV1 || !loaded.aurabeatLosslessSeedV1 {
+            store?.save(.init(sources: after, jioSaavnOptInV1: true, aurabeatLosslessSeedV1: true))
         }
     }
 
@@ -366,14 +369,26 @@ public struct SourceCheck: Hashable, Sendable {
 /// Where the source list lives: one JSON file, written atomically, file-protected until first
 /// unlock and excluded from backups (it can hold a private addon token).
 public struct SourceConfigStore: Sendable {
+    /// Default pre-configured AuraBeat Lossless addon seeded once on persisted installs.
+    public nonisolated static let defaultLosslessAddon = SourceConfig(
+        id: "aurabeat-lossless-addon",
+        kind: .addon,
+        label: "AuraBeat Lossless",
+        baseUrl: "https://aurabeat-server.vercel.app/u/rz-irbr92",
+        enabled: true
+    )
+
     public struct Contents: Codable, Hashable, Sendable {
         public var sources: [SourceConfig]
         /// The one-shot migration marker: existing users must opt in to JioSaavn again.
         public var jioSaavnOptInV1: Bool
+        /// The one-shot seed marker for ``SourceRegistry/defaultLosslessAddon``.
+        public var aurabeatLosslessSeedV1: Bool
 
-        public init(sources: [SourceConfig] = [], jioSaavnOptInV1: Bool = false) {
+        public init(sources: [SourceConfig] = [], jioSaavnOptInV1: Bool = false, aurabeatLosslessSeedV1: Bool = false) {
             self.sources = sources
             self.jioSaavnOptInV1 = jioSaavnOptInV1
+            self.aurabeatLosslessSeedV1 = aurabeatLosslessSeedV1
         }
 
         /// One entry at a time: an entry naming a kind this build no longer has must not take every
@@ -385,12 +400,14 @@ public struct SourceConfigStore: Sendable {
             if dropped > 0 { SourcesLog.w("dropping \(dropped) unreadable stored source(s)") }
             sources = entries.compactMap(\.value)
             jioSaavnOptInV1 = c.lenientBool("jioSaavnOptInV1") ?? false
+            aurabeatLosslessSeedV1 = c.lenientBool("aurabeatLosslessSeedV1") ?? false
         }
 
         public func encode(to encoder: Encoder) throws {
             var c = encoder.container(keyedBy: AnyCodingKey.self)
             try c.encode(sources, forKey: AnyCodingKey("sources"))
             try c.encode(jioSaavnOptInV1, forKey: AnyCodingKey("jioSaavnOptInV1"))
+            try c.encode(aurabeatLosslessSeedV1, forKey: AnyCodingKey("aurabeatLosslessSeedV1"))
         }
     }
 

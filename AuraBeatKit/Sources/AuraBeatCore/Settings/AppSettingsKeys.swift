@@ -26,6 +26,7 @@ extension AppSettings {
         /// when the three-way choice was never stored.
         case directSourceStreamLegacy = "direct_source_stream"
         case directSourceStream = "direct_source_stream_mode"
+        case audioOutputQuality = "audio_output_quality"
         case spatialAudio = "spatial_audio"
         case playbackSpeed = "playback_speed"
         case autoplay = "autoplay"
@@ -151,7 +152,7 @@ extension AppSettings {
                  .webdavUsername, .smbHost, .smbShare, .smbBasePath, .smbUsername, .lastfmUsername,
                  .lastfmEndpoint, .discordUsername, .discordName, .discordAvatar, .discordStatus,
                  .discordActivityType, .discordActivityName, .discordButton1Text,
-                 .discordButton2Text:
+                 .discordButton2Text, .audioOutputQuality:
                 return .string
             default:
                 return .bool

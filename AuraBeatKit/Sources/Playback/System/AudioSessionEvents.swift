@@ -25,7 +25,8 @@ public enum AudioSessionEvent: Hashable, Sendable {
 /// there the engine leaves the system's choice alone.
 enum PreferredSampleRatePolicy {
     static func preferredSampleRate(outputs: [AudioRouting.Kind], trackSampleRate: Double?) -> Double? {
-        guard outputs.contains(.usb), let rate = trackSampleRate, rate >= 8_000 else { return nil }
+        guard outputs.contains(.usb) || outputs.contains(.wired),
+              let rate = trackSampleRate, rate >= 8_000 else { return nil }
         return rate
     }
 }

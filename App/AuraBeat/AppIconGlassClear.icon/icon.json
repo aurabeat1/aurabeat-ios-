@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "srgb:0.89412,0.89412,0.91373,1.00000",
-          "srgb:0.74118,0.74118,0.76863,1.00000"
+          "srgb:0.96078,0.92157,0.87843,1.00000",
+          "srgb:0.87843,0.81961,0.75686,1.00000"
         ],
         "orientation": {
           "start": {
@@ -20,6 +20,44 @@
     }
   ],
   "groups": [
+    {
+      "layers": [
+        {
+          "name": "circle-bg",
+          "image-name": "circle-bg.svg",
+          "glass": true,
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          },
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.00000,0.00000,0.00000,0.86000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.35
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.45
+      },
+      "refractivity": {
+        "enabled": true,
+        "strength": 1.0,
+        "depth": 1.0
+      },
+      "specular": true,
+      "lighting": "individual"
+    },
     {
       "layers": [
         {
@@ -44,11 +82,11 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.45
+        "opacity": 0.25
       },
       "translucency": {
         "enabled": true,
-        "value": 0.6
+        "value": 0.55
       },
       "refractivity": {
         "enabled": true,
@@ -74,7 +112,7 @@
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,0.75000"
+                "solid": "srgb:1.00000,1.00000,1.00000,0.88000"
               }
             }
           ]
@@ -82,11 +120,11 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.45
+        "opacity": 0.25
       },
       "translucency": {
         "enabled": true,
-        "value": 0.6
+        "value": 0.55
       },
       "refractivity": {
         "enabled": true,
@@ -112,7 +150,7 @@
           "fill-specializations": [
             {
               "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,0.55000"
+                "solid": "srgb:1.00000,1.00000,1.00000,0.82000"
               }
             }
           ]
@@ -120,11 +158,11 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.45
+        "opacity": 0.25
       },
       "translucency": {
         "enabled": true,
-        "value": 0.6
+        "value": 0.55
       },
       "refractivity": {
         "enabled": true,
@@ -133,41 +171,6 @@
       },
       "specular": true,
       "lighting": "individual"
-    },
-    {
-      "layers": [
-        {
-          "name": "white",
-          "image-name": "glow-white.png",
-          "glass": false,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          },
-          "hidden-specializations": [
-            {
-              "appearance": "dark",
-              "value": true
-            }
-          ]
-        },
-        {
-          "name": "shade",
-          "image-name": "glow-shade.png",
-          "glass": false,
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
-        }
-      ],
-      "specular": false
     }
   ],
   "supported-platforms": {

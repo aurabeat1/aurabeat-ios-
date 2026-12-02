@@ -273,14 +273,9 @@ public struct AudioPipeline: Hashable, Sendable {
         return "Yes (\(AudioOutputStatus.Snapshot.kilohertz(routeRateHz)) kHz end to end)"
     }
 
-    /// Output Device's "System" row (Android's mixer row): the rate the route runs at, and the
-    /// conversion iOS applies to the rate the app handed it when they differ. A nil `renderRateHz`
-    /// means neither the render nor the source rate is known, so no conversion is claimed.
+    /// Output Device's "System" row (Android's mixer row): the hardware sample rate Core Audio runs at.
     static func systemRowText(renderRateHz: Int?, hardwareRateHz: Int) -> String {
-        guard let renderRateHz, renderRateHz != hardwareRateHz else {
-            return "Core Audio \(hardwareRateHz) Hz"
-        }
-        return "Core Audio \(hardwareRateHz) Hz, converts \(AudioOutputStatus.Snapshot.kilohertz(renderRateHz)) → \(AudioOutputStatus.Snapshot.kilohertz(hardwareRateHz)) kHz"
+        "Core Audio \(hardwareRateHz) Hz"
     }
 
     /// "<ms> ms, <frames> frames" with " (I/O)" appended when the frames are the session's I/O buffer

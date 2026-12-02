@@ -258,7 +258,7 @@ final class AudioPipelineTests: XCTestCase {
                 name: "a 44.1 kHz source the app hands iOS untouched on a 48 kHz route",
                 sourceHz: 44_100, renderHz: 44_100, hardwareHz: 48_000, tapped: true,
                 ioRate: "44100 Hz → 44100 Hz", type: "None", quality: "Passthrough",
-                systemRow: "Core Audio 48000 Hz, converts 44.1 → 48 kHz",
+                systemRow: "Core Audio 48000 Hz",
                 pcmFormat: measuredFormat, dspSampleRate: "44100 Hz",
                 verdict: "No — converted by iOS 44.1 → 48 kHz"
             ),
@@ -282,7 +282,7 @@ final class AudioPipelineTests: XCTestCase {
                 name: "the app resamples and the route runs faster still",
                 sourceHz: 44_100, renderHz: 48_000, hardwareHz: 96_000, tapped: true,
                 ioRate: "44100 Hz → 48000 Hz", type: "Resampler", quality: "Resampled",
-                systemRow: "Core Audio 96000 Hz, converts 48 → 96 kHz",
+                systemRow: "Core Audio 96000 Hz",
                 pcmFormat: measuredFormat, dspSampleRate: "48000 Hz",
                 verdict: "No — resampled 44.1 → 48 kHz"
             ),
@@ -290,7 +290,7 @@ final class AudioPipelineTests: XCTestCase {
                 name: "an unmeasured render rate assumes the app passes the source through",
                 sourceHz: 44_100, renderHz: nil, hardwareHz: 48_000, tapped: true,
                 ioRate: "44100 Hz → 44100 Hz", type: "None", quality: "Passthrough",
-                systemRow: "Core Audio 48000 Hz, converts 44.1 → 48 kHz",
+                systemRow: "Core Audio 48000 Hz",
                 pcmFormat: measuredFormat, dspSampleRate: "44100 Hz",
                 verdict: "No — converted by iOS 44.1 → 48 kHz"
             ),
@@ -306,7 +306,7 @@ final class AudioPipelineTests: XCTestCase {
                 name: "a tap-less item",
                 sourceHz: 44_100, renderHz: 44_100, hardwareHz: 48_000, tapped: false,
                 ioRate: "44100 Hz → 44100 Hz", type: "None", quality: "Passthrough",
-                systemRow: "Core Audio 48000 Hz, converts 44.1 → 48 kHz",
+                systemRow: "Core Audio 48000 Hz",
                 pcmFormat: "Bypassed", dspSampleRate: "—",
                 verdict: "No — converted by iOS 44.1 → 48 kHz"
             ),
@@ -521,5 +521,24 @@ final class AudioSignalAlterationTests: XCTestCase {
         XCTAssertNil(status.current.bufferFrames)
         XCTAssertNil(status.current.bufferSampleRateHz)
         XCTAssertNil(status.current.bufferOrigin)
+    }
+
+    func testOutputQualitySupportAndResamplingStatusAreHonestPerRoute() {
+        var usb = AudioOutputStatus.Snapshot()
+        usb.routeKind = .usb
+        usb.hardwareSampleRateHz = 96_000
+        XCTAssertTrue(usb.supports(.pcm24))
+        XCTAssertTrue(usb.supports(.pcm32Int))
+        XCTAssertTrue(usb.supports(.pcm32Float))
+        XCTAssertEqual(usb.hardwareBitDepthDescription, "24-bit (USB DAC)")
+        XCTAssertEqual(usb.resamplingStatus(sourceRateHz: 96_000), "Direct (96 kHz, no resampling)")
+        XCTAssertEqual(usb.resamplingStatus(sourceRateHz: 44_100), "Resampled (44.1 → 96 kHz)")
+
+        var bt = AudioOutputStatus.Snapshot()
+        bt.routeKind = .bluetooth
+        bt.hardwareSampleRateHz = 48_000
+        XCTAssertFalse(bt.supports(.pcm24))
+        XCTAssertFalse(bt.supports(.pcm32Int))
+        XCTAssertTrue(bt.supports(.auto))
     }
 }

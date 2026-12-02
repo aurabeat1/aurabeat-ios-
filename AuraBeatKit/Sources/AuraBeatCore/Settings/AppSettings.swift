@@ -111,7 +111,7 @@ public final class AppSettings {
     /// Automix: let the analyser pick each transition's timing and length. ``crossfadeSeconds`` is
     /// only the fallback while a pair is still being analysed. Off by default: analysis costs a
     /// background decode per track.
-    public var smartFadeEnabled: Bool = false {
+    public var smartFadeEnabled: Bool = true {
         didSet { write(.smartFadeEnabled, smartFadeEnabled) }
     }
 
@@ -141,15 +141,20 @@ public final class AppSettings {
 
     /// When a track starts on a ranked source instead of on YouTube with the upgrade partway through
     /// (``StreamRequest/waitsForSources``, ``StreamRequest/readsAheadFromSources``). Playback only.
-    public var directSourceStream: DirectSourceStream = .off {
+    public var directSourceStream: DirectSourceStream = .always {
         didSet {
             write(.directSourceStream, directSourceStream.rawValue)
             write(.directSourceStreamLegacy, directSourceStream == .always)
         }
     }
 
+    /// Preferred PCM / Float32 output quality mode.
+    public var audioOutputQuality: AudioOutputQuality = .auto {
+        didSet { write(.audioOutputQuality, audioOutputQuality.rawValue) }
+    }
+
     /// The app's own stereo widening (not object-based spatial audio).
-    public var spatialAudio: Bool = false {
+    public var spatialAudio: Bool = true {
         didSet { write(.spatialAudio, spatialAudio) }
     }
 
@@ -272,7 +277,7 @@ public final class AppSettings {
     }
 
     /// Put the playing track's codec, bitrate and sample rate on the player.
-    public var showNerdStats: Bool = false {
+    public var showNerdStats: Bool = true {
         didSet { write(.showNerdStats, showNerdStats) }
     }
 
@@ -891,14 +896,15 @@ public final class AppSettings {
         wifiOnlyDownloads = readBool(.wifiOnlyDownloads, default: true)
 
         crossfadeSeconds = readInt(.crossfadeSeconds, default: 0)
-        smartFadeEnabled = readBool(.smartFadeEnabled, default: false)
+        smartFadeEnabled = readBool(.smartFadeEnabled, default: true)
         automixPerformanceMode = readEnum(.automixPerformanceMode, default: .balanced)
         skipSilence = readBool(.skipSilence, default: false)
         loudnessNormalization = readBool(.loudnessNormalization, default: true)
         dolbyAtmos = readBool(.dolbyAtmos, default: true)
         migrateDirectSourceStream()
-        directSourceStream = readEnum(.directSourceStream, default: .off)
-        spatialAudio = readBool(.spatialAudio, default: false)
+        directSourceStream = readEnum(.directSourceStream, default: .always)
+        audioOutputQuality = readEnum(.audioOutputQuality, default: .auto)
+        spatialAudio = readBool(.spatialAudio, default: true)
         playbackSpeed = readFloat(.playbackSpeed, default: 1.0)
         autoplay = readBool(.autoplay, default: true)
         shuffleEnabled = readBool(.shuffleEnabled, default: false)
@@ -923,7 +929,7 @@ public final class AppSettings {
         )
 
         themeMode = readEnum(.themeMode, default: .dark)
-        showNerdStats = readBool(.showNerdStats, default: false)
+        showNerdStats = readBool(.showNerdStats, default: true)
         keepDiagnosticLog = readBool(.keepDiagnosticLog, default: true)
         reduceAnimation = readBool(.reduceAnimation, default: false)
         reduceDynamicBlur = readBool(.reduceDynamicBlur, default: false)

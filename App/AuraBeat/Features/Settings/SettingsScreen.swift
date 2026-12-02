@@ -28,6 +28,8 @@ struct SettingsScreen: View {
     @State private var pickingDownloadQuality = false
     @State private var pickingAutomixPerformance = false
     @State private var pickingDirectSourceStream = false
+    @State private var pickingAudioOutputQuality = false
+    @State private var showingAudioDiagnostics = false
     @State private var pickingLanguage = false
     @State private var openingSpotifyCanvas = false
     // What the last export or import did, shown on the row that did it rather than as a toast: a
@@ -102,6 +104,8 @@ struct SettingsScreen: View {
         .sheet(isPresented: $pickingDownloadQuality) { downloadQualitySheet }
         .sheet(isPresented: $pickingAutomixPerformance) { automixPerformanceSheet }
         .sheet(isPresented: $pickingDirectSourceStream) { directSourceStreamSheet }
+        .sheet(isPresented: $pickingAudioOutputQuality) { AudioOutputQualitySheet() }
+        .sheet(isPresented: $showingAudioDiagnostics) { AudioDiagnosticsSheet() }
         .sheet(isPresented: $pickingLanguage) {
             AppLanguagePicker(selected: AppLanguage.current()) { language in
                 app.setLanguage(language.code)
@@ -198,6 +202,10 @@ struct SettingsScreen: View {
             SettingsRow(symbol: "arrow.triangle.branch", title: L10n.directSourceStream,
                         subtitle: L10n.directSourceStreamSubtitle,
                         value: settings.directSourceStream.settingsLabel) { pickingDirectSourceStream = true }
+        case .audioOutputQuality:
+            SettingsRow(symbol: "waveform.path.ecg", title: "Audio Output Quality",
+                        subtitle: settings.audioOutputQuality.detail,
+                        value: settings.audioOutputQuality.label) { pickingAudioOutputQuality = true }
 
         case .downloadQuality:
             SettingsRow(symbol: "arrow.down.circle", title: L10n.downloadQuality,
@@ -382,6 +390,11 @@ struct SettingsScreen: View {
         case .showNerdStats:
             SettingsToggleRow(symbol: "chart.bar.xaxis", title: L10n.showNerdStats,
                               subtitle: L10n.showNerdStatsSubtitle, isOn: $settings.showNerdStats)
+        case .audioDiagnostics:
+            SettingsRow(symbol: "stethoscope", title: "Audio Diagnostics",
+                        subtitle: "Source, internal processing, and hardware output readout") {
+                showingAudioDiagnostics = true
+            }
         case .keepDiagnosticLog:
             SettingsToggleRow(symbol: "doc.text", title: L10n.keepDiagnosticLog,
                               subtitle: L10n.keepDiagnosticLogSubtitle, isOn: $settings.keepDiagnosticLog)

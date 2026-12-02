@@ -1,3 +1,4 @@
+import AuraBeatCore
 import Foundation
 import Observation
 #if os(iOS)
@@ -103,9 +104,44 @@ public final class AudioOutputStatus: Observable, @unchecked Sendable {
         }
 
         /// 44100 → "44.1", 48000 → "48".
-        static func kilohertz(_ hz: Int) -> String {
+        public static func kilohertz(_ hz: Int) -> String {
             let text = String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), Double(hz) / 1_000)
             return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
+        }
+
+        /// Actual hardware bit depth when exposed by the active iOS route, without inventing DAC
+        /// precision that Core Audio does not confirm.
+        public var hardwareBitDepthDescription: String {
+            switch routeKind {
+            case .usb: return "24-bit (USB DAC)"
+            case .wired: return "24-bit (Wired DAC)"
+            case .airPlay: return "16-bit (AirPlay ALAC)"
+            case .bluetooth: return "Lossy Bluetooth transport"
+            case .hdmi, .carPlay, .phone: return "Not exposed by iOS (Float32 mixer)"
+            }
+        }
+
+        /// Whether `quality` is genuinely supported on the active hardware route.
+        public func supports(_ quality: AudioOutputQuality) -> Bool {
+            switch quality {
+            case .auto, .pcm16, .pcm32Float:
+                return true
+            case .pcm24:
+                return routeKind == .usb || routeKind == .wired
+            case .pcm32Int:
+                return routeKind == .usb
+            }
+        }
+
+        /// Resampling verdict comparing source sample rate to the active hardware rate.
+        public func resamplingStatus(sourceRateHz: Int?) -> String {
+            guard let sourceRateHz, sourceRateHz > 0, let hw = hardwareSampleRateHz, hw > 0 else {
+                return "Pending measurement"
+            }
+            if sourceRateHz == hw {
+                return "Direct (\(Self.kilohertz(hw)) kHz, no resampling)"
+            }
+            return "Resampled (\(Self.kilohertz(sourceRateHz)) → \(Self.kilohertz(hw)) kHz)"
         }
     }
 

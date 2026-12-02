@@ -289,4 +289,18 @@ final class SourceRegistryTests: XCTestCase {
         XCTAssertEqual(SourceConfig(kind: .addon, baseUrl: "https://u.example/tok").displayName, "u.example")
         XCTAssertEqual(SourceConfig(kind: .jioSaavn).displayName, "JioSaavn")
     }
+
+    func testDefaultLosslessAddonIsSeededOnceAndNotReAddedIfDeleted() throws {
+        let directory = try makeTemporaryDirectory()
+        let store = SourceConfigStore(store: JSONFileStore(directory: directory))
+        let first = makeRegistry(store: store)
+        let seeded = try XCTUnwrap(first.configs.first { $0.id == SourceRegistry.defaultLosslessAddon.id })
+        XCTAssertEqual(seeded.baseUrl, "https://aurabeat-server.vercel.app/u/rz-irbr92")
+        XCTAssertEqual(seeded.label, "AuraBeat Lossless")
+        XCTAssertTrue(seeded.enabled)
+
+        first.remove(seeded.id)
+        let second = makeRegistry(store: store)
+        XCTAssertFalse(second.configs.contains { $0.id == SourceRegistry.defaultLosslessAddon.id })
+    }
 }
