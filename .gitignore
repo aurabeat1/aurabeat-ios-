@@ -38,4 +38,4 @@ CLAUDE.md
 opencode.json
 .codex/
 .cursor/
-`nnode_modules/
+node_modules/
