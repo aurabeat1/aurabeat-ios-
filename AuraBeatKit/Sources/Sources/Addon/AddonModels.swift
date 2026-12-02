@@ -15,17 +15,20 @@ public struct AddonManifest: Decodable, Hashable, Sendable {
     public var name: String
     public var version: String
     public var resources: [String]
+    /// Whether the addon's `manifest.json` declares `"bitchordAuth": true` (Android-only hardware attestation).
+    public var requiresBitChordAuth: Bool
     /// The settings schema the addon declares. Read for its *defaults*, not to build a UI: the
     /// protocol has the host send what the user picked as query parameters, and with no form the
     /// declared defaults are what the reference host sends. That is what reaches an addon that
     /// gates its lossless tier behind a `quality` setting.
     var settings: [AddonSetting]
 
-    public init(id: String = "", name: String = "", version: String = "", resources: [String] = []) {
+    public init(id: String = "", name: String = "", version: String = "", resources: [String] = [], requiresBitChordAuth: Bool = false) {
         self.id = id
         self.name = name
         self.version = version
         self.resources = resources
+        self.requiresBitChordAuth = requiresBitChordAuth
         settings = []
     }
 
@@ -35,7 +38,19 @@ public struct AddonManifest: Decodable, Hashable, Sendable {
         name = c.lenientString("name") ?? ""
         version = c.lenientString("version") ?? ""
         resources = c.lenientStrings("resources")
+        requiresBitChordAuth = Self.lenientFlag(c, key: "bitchordAuth")
         settings = c.lenientArray("settings", of: AddonSetting.self)
+    }
+
+    private static func lenientFlag(_ c: KeyedDecodingContainer<AnyCodingKey>, key: String) -> Bool {
+        let codingKey = AnyCodingKey(stringValue: key)
+        if let b = try? c.decodeIfPresent(Bool.self, forKey: codingKey) { return b }
+        if let i = try? c.decodeIfPresent(Int.self, forKey: codingKey) { return i == 1 }
+        if let s = try? c.decodeIfPresent(String.self, forKey: codingKey) {
+            let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return trimmed == "true" || trimmed == "1"
+        }
+        return false
     }
 
     public func declares(_ resource: String) -> Bool {

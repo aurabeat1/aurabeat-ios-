@@ -717,6 +717,16 @@ final class AddonSourceTests: XCTestCase {
         let health = await source().health()
         XCTAssertEqual(health, .rejected("This addon requires BitChord Android app verification and cannot be used on iOS"))
     }
+
+    func testManifestDecodesBitChordAuthFlagLeniently() throws {
+        for raw in ["true", "1", "\"true\"", "\"1\""] {
+            let data = Data(#"{"id":"a","name":"A","resources":["search"],"bitchordAuth":\#(raw)}"#.utf8)
+            let manifest = try JSONDecoder().decode(AddonManifest.self, from: data)
+            XCTAssertTrue(manifest.requiresBitChordAuth, "expected true for \(raw)")
+        }
+        let absent = try JSONDecoder().decode(AddonManifest.self, from: Data(#"{"id":"a","name":"A"}"#.utf8))
+        XCTAssertFalse(absent.requiresBitChordAuth)
+    }
 }
 
 /// `XCTUnwrap` for an optional produced by an `await`.

@@ -86,7 +86,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/amosavian/AMSMB2.git", from: "4.0.0"),
         .package(path: "../Packages/onnxruntime-swift-package-manager"),
-        .package(url: "https://github.com/superuser404notfound/AetherEngine", .upToNextMinor(from: "7.78.0")),
+        .package(url: "https://github.com/superuser404notfound/AetherEngine", exact: "7.60.0"),
     ],
     targets: modules.map { module in
         .target(name: module.name, dependencies: module.dependencies, resources: moduleResources[module.name])
