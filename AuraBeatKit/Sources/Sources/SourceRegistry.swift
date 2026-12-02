@@ -353,6 +353,15 @@ public final class SourceRegistry {
 
     nonisolated static let trackKeyPrefix = "src:"
     nonisolated static let trackKeySeparator = "::"
+
+    /// Default pre-configured AuraBeat Lossless addon seeded once on persisted installs.
+    public nonisolated static let defaultLosslessAddon = SourceConfig(
+        id: "aurabeat-lossless-addon",
+        kind: .addon,
+        label: "AuraBeat Lossless",
+        baseUrl: "https://aurabeat-server.vercel.app/u/rz-irbr92",
+        enabled: true
+    )
 }
 
 /// The outcome of the editor's Test/Save.
@@ -369,15 +378,6 @@ public struct SourceCheck: Hashable, Sendable {
 /// Where the source list lives: one JSON file, written atomically, file-protected until first
 /// unlock and excluded from backups (it can hold a private addon token).
 public struct SourceConfigStore: Sendable {
-    /// Default pre-configured AuraBeat Lossless addon seeded once on persisted installs.
-    public nonisolated static let defaultLosslessAddon = SourceConfig(
-        id: "aurabeat-lossless-addon",
-        kind: .addon,
-        label: "AuraBeat Lossless",
-        baseUrl: "https://aurabeat-server.vercel.app/u/rz-irbr92",
-        enabled: true
-    )
-
     public struct Contents: Codable, Hashable, Sendable {
         public var sources: [SourceConfig]
         /// The one-shot migration marker: existing users must opt in to JioSaavn again.
