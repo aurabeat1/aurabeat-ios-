@@ -117,7 +117,7 @@ public final class AudioOutputStatus: Observable, @unchecked Sendable {
             case .wired: return "24-bit (Wired DAC)"
             case .airPlay: return "16-bit (AirPlay ALAC)"
             case .bluetooth: return "Lossy Bluetooth transport"
-            case .hdmi, .carPlay, .phone: return "Not exposed by iOS (Float32 mixer)"
+            case .hdmi, .car, .phone, .other: return "Not exposed by iOS (Float32 mixer)"
             }
         }
 
