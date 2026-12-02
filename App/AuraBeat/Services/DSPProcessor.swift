@@ -103,6 +103,7 @@ extension AudioDSPSettings {
                 bandsDb: settings.equalizerBands
             ),
             spatialAudio: settings.spatialAudio,
+            spatialAudioWidthPercent: settings.spatialAudioWidthPercent,
             loudnessNormalization: settings.loudnessNormalization,
             skipSilence: false
         )

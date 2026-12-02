@@ -15,9 +15,11 @@
 /// multichannel local file.
 public final class SpatialAudioProcessor: FloatAudioProcessor, @unchecked Sendable {
 
-    /// How much wider the stereo image gets. 1.0 = untouched. The audio
-    /// pipeline readout shows it as "250%".
+    /// How much wider the stereo image gets by default. 1.0 = untouched.
     public static let widthGain: Float = 2.5
+
+    /// Supported stereo widening multiplier range (100% to 500%).
+    public static let widthGainRange: ClosedRange<Float> = 1.0...5.0
 
     /// Make-up attenuation after widening, so the wider side energy doesn't clip.
     public static let outputGain: Float = 0.82
@@ -44,6 +46,7 @@ public final class SpatialAudioProcessor: FloatAudioProcessor, @unchecked Sendab
 
     private let enabledFlag = AtomicWord(0)
     private let appliesFlag = AtomicWord(0)
+    private let widthGainBits = AtomicWord(Int(widthGain.bitPattern))
     private let render: UnsafeMutablePointer<RenderState>
 
     public init() {
@@ -60,6 +63,15 @@ public final class SpatialAudioProcessor: FloatAudioProcessor, @unchecked Sendab
     public var isEnabled: Bool {
         get { enabledFlag.load() != 0 }
         set { enabledFlag.store(newValue ? 1 : 0) }
+    }
+
+    /// Stereo widening multiplier (`1.0` = 100%, `5.0` = 500%). Safe from any thread.
+    public var currentWidthGain: Float {
+        get { Float(bitPattern: UInt32(truncatingIfNeeded: widthGainBits.load())) }
+        set {
+            let clamped = min(max(newValue, Self.widthGainRange.lowerBound), Self.widthGainRange.upperBound)
+            widthGainBits.store(Int(clamped.bitPattern))
+        }
     }
 
     /// Whether the configured stream is one the widening applies to (stereo).
@@ -104,7 +116,7 @@ public final class SpatialAudioProcessor: FloatAudioProcessor, @unchecked Sendab
         let left = channels.base(of: 0)
         let right = channels.base(of: 1)
         let stride = channels.stride
-        let widthGain = Self.widthGain
+        let widthGain = currentWidthGain
         let outputGain = Self.outputGain
         let crossfeedGain = Self.crossfeedGain
         let lowpass = Self.lowpassCoefficient

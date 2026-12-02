@@ -591,4 +591,15 @@ final class AppSettingsTests: XCTestCase {
         s.crossfadeSeconds = 4
         wait(for: [changed], timeout: 1)
     }
+
+    func testSpatialAudioWidthPercentClampsTo100Through500() {
+        let s = makeSettings()
+        XCTAssertEqual(s.spatialAudioWidthPercent, 250)
+        s.spatialAudioWidthPercent = 50
+        XCTAssertEqual(s.spatialAudioWidthPercent, 100)
+        s.spatialAudioWidthPercent = 650
+        XCTAssertEqual(s.spatialAudioWidthPercent, 500)
+        s.spatialAudioWidthPercent = 400
+        XCTAssertEqual(makeSettings().spatialAudioWidthPercent, 400)
+    }
 }

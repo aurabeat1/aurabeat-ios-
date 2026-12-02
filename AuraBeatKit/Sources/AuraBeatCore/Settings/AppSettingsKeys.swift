@@ -28,6 +28,7 @@ extension AppSettings {
         case directSourceStream = "direct_source_stream_mode"
         case audioOutputQuality = "audio_output_quality"
         case spatialAudio = "spatial_audio"
+        case spatialAudioWidthPercent = "spatial_audio_width_percent"
         case playbackSpeed = "playback_speed"
         case autoplay = "autoplay"
         case shuffleEnabled = "shuffle_enabled"

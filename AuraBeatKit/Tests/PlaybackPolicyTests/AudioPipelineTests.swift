@@ -405,6 +405,9 @@ final class AudioSignalAlterationTests: XCTestCase {
         let pipeline = AudioPipeline.build(stats: flacCD, output: outputAt(44_100), dsp: .init(spatialAudio: true, loudnessNormalization: false))
         XCTAssertEqual(pipeline.bitExactVerdict, "No — spatial audio")
         XCTAssertEqual(pipeline.stage(.dsp)?.value("Stereo Expand"), "250%")
+
+        let wide = AudioPipeline.build(stats: flacCD, output: outputAt(44_100), dsp: .init(spatialAudio: true, spatialAudioWidthPercent: 500, loudnessNormalization: false))
+        XCTAssertEqual(wide.stage(.dsp)?.value("Stereo Expand"), "500%")
     }
 
     func testAPlaybackSpeedOtherThanOneAltersTheSignal() {

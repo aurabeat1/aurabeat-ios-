@@ -38,6 +38,9 @@ public final class AppSettings {
     nonisolated public static let upgradeLengthSlackRange: ClosedRange<Int> = 0...10
     /// PORTING: crossfade 0–12 s.
     nonisolated public static let crossfadeRange: ClosedRange<Int> = 0...12
+    /// Spatial audio stereo expansion range (100%–500%).
+    nonisolated public static let spatialAudioWidthRange: ClosedRange<Int> = 100...500
+    nonisolated public static let defaultSpatialAudioWidthPercent = 250
     /// PORTING Q10: 0.5×–2×.
     nonisolated public static let playbackSpeedRange: ClosedRange<Float> = 0.5...2.0
     /// How many playlists ``pinnedPlaylists`` can hold.
@@ -156,6 +159,15 @@ public final class AppSettings {
     /// The app's own stereo widening (not object-based spatial audio).
     public var spatialAudio: Bool = true {
         didSet { write(.spatialAudio, spatialAudio) }
+    }
+
+    /// Spatial audio stereo widening percentage, clamped to ``spatialAudioWidthRange`` (100%–500%).
+    public var spatialAudioWidthPercent: Int = AppSettings.defaultSpatialAudioWidthPercent {
+        didSet {
+            let clamped = spatialAudioWidthPercent.clamped(to: Self.spatialAudioWidthRange)
+            if clamped != spatialAudioWidthPercent { spatialAudioWidthPercent = clamped; return }
+            write(.spatialAudioWidthPercent, spatialAudioWidthPercent)
+        }
     }
 
     /// Playback rate, clamped to ``playbackSpeedRange``.
@@ -905,6 +917,7 @@ public final class AppSettings {
         directSourceStream = readEnum(.directSourceStream, default: .always)
         audioOutputQuality = readEnum(.audioOutputQuality, default: .auto)
         spatialAudio = readBool(.spatialAudio, default: true)
+        spatialAudioWidthPercent = readInt(.spatialAudioWidthPercent, default: Self.defaultSpatialAudioWidthPercent)
         playbackSpeed = readFloat(.playbackSpeed, default: 1.0)
         autoplay = readBool(.autoplay, default: true)
         shuffleEnabled = readBool(.shuffleEnabled, default: false)

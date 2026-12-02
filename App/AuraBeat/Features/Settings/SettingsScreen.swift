@@ -248,6 +248,20 @@ struct SettingsScreen: View {
             SettingsToggleRow(symbol: "dot.radiowaves.left.and.right", title: L10n.spatialAudio,
                               subtitle: player.signalPath == .spatialPassthrough ? L10n.spatialAudioAtmosSubtitle : L10n.spatialAudioSubtitle,
                               isOn: $settings.spatialAudio)
+            if settings.spatialAudio && player.signalPath != .spatialPassthrough {
+                SettingsSliderRow(
+                    symbol: "arrow.left.and.right",
+                    title: "Stereo Expand",
+                    subtitle: "Adjust stereo widening strength from 100% to 500%",
+                    value: "\(settings.spatialAudioWidthPercent)%",
+                    sliderValue: Binding(
+                        get: { Double(settings.spatialAudioWidthPercent) },
+                        set: { settings.spatialAudioWidthPercent = Int($0.rounded()) }
+                    ),
+                    range: Double(AppSettings.spatialAudioWidthRange.lowerBound)...Double(AppSettings.spatialAudioWidthRange.upperBound),
+                    step: 10
+                )
+            }
         case .equalizer:
             SettingsRow(symbol: "slider.vertical.3", title: L10n.equalizer, subtitle: L10n.equalizerSubtitle) {
                 router.open(.equalizer)

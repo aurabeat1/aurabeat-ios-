@@ -98,6 +98,14 @@ final class StereoWidenTests: XCTestCase {
         XCTAssertNotEqual(DSPTestSignals.run(spatial, input, sampleRate: sampleRate, configure: false), input)
     }
 
+    func testWidthGainClampsBetween100And500Percent() {
+        let spatial = enabledSpatial()
+        spatial.currentWidthGain = 0.5
+        XCTAssertEqual(spatial.currentWidthGain, 1.0, accuracy: 1e-6)
+        spatial.currentWidthGain = 7.0
+        XCTAssertEqual(spatial.currentWidthGain, 5.0, accuracy: 1e-6)
+    }
+
     private func enabledSpatial() -> SpatialAudioProcessor {
         let spatial = SpatialAudioProcessor()
         spatial.configure(sampleRate: sampleRate, channelCount: 2)
