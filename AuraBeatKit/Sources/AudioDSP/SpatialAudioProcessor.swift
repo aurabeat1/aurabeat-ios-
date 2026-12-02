@@ -46,7 +46,7 @@ public final class SpatialAudioProcessor: FloatAudioProcessor, @unchecked Sendab
 
     private let enabledFlag = AtomicWord(0)
     private let appliesFlag = AtomicWord(0)
-    private let widthGainBits = AtomicWord(Int(widthGain.bitPattern))
+    private let widthGainBits = AtomicWord(Int64(widthGain.bitPattern))
     private let render: UnsafeMutablePointer<RenderState>
 
     public init() {
@@ -70,7 +70,7 @@ public final class SpatialAudioProcessor: FloatAudioProcessor, @unchecked Sendab
         get { Float(bitPattern: UInt32(truncatingIfNeeded: widthGainBits.load())) }
         set {
             let clamped = min(max(newValue, Self.widthGainRange.lowerBound), Self.widthGainRange.upperBound)
-            widthGainBits.store(Int(clamped.bitPattern))
+            widthGainBits.store(Int64(clamped.bitPattern))
         }
     }
 
