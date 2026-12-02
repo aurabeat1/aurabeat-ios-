@@ -109,6 +109,6 @@ let package = Package(
             swiftSettings: extra.map { SwiftSetting.define("TEST_DEPENDENCY_\($0.uppercased())") }
         )
     },
-    cxxLanguageStandard: .cxx17,
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v5],
+    cxxLanguageStandard: .cxx17
 )
