@@ -63,6 +63,8 @@ public struct ResolvedStream: Codable, Hashable, Sendable {
     /// Which configured source instance answered, when a source did. Lets a second look during
     /// playback skip the source already serving the track.
     public var sourceConfigId: String?
+    /// Whether the source says this is the immersive mix rather than a stereo one.
+    public var isDolbyAtmos: Bool
 
     public init(
         url: URL,
@@ -75,7 +77,8 @@ public struct ResolvedStream: Codable, Hashable, Sendable {
         expiresAt: Date? = nil,
         durationSeconds: Int? = nil,
         belowRequest: Bool = false,
-        sourceConfigId: String? = nil
+        sourceConfigId: String? = nil,
+        isDolbyAtmos: Bool = false
     ) {
         self.url = url
         self.origin = origin
@@ -88,6 +91,7 @@ public struct ResolvedStream: Codable, Hashable, Sendable {
         self.durationSeconds = durationSeconds
         self.belowRequest = belowRequest
         self.sourceConfigId = sourceConfigId
+        self.isDolbyAtmos = isDolbyAtmos || format.isDolbyAtmos
     }
 
     /// Whether this is an HLS playlist rather than one progressive file. HLS can't be saved as a

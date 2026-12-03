@@ -248,11 +248,10 @@ public final class QualityUpgrade: @unchecked Sendable {
     /// compares poorly across codecs (Opus 160 and AAC 256 are much the same to listen to). 160 to
     /// 320 clears it; 128 to 192 does not. An unknown bitrate on either side is a no.
     public static func worthSwapping(_ candidate: StreamFormat, over playing: StreamFormat?) -> Bool {
-        // Never away from an immersive mix. A FLAC is a better *copy* and a worse *mix* once Atmos is
-        // what the listener chose; this also covers a late answer from a pass started before the
-        // Atmos stream landed.
+        if candidate.isLossless == true { return true }
+        if playing?.isLossless == true { return false }
         if playing?.isDolbyAtmos == true && !candidate.isDolbyAtmos { return false }
-        if candidate.isLossless == true || candidate.isDolbyAtmos { return true }
+        if candidate.isDolbyAtmos { return true }
         guard let candidateKbps = candidate.kbps, let playingKbps = playing?.kbps else { return false }
         return candidateKbps - playingKbps >= minimumLossyGainKbps
     }

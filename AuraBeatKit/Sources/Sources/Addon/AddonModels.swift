@@ -160,7 +160,7 @@ struct AddonTrack: Decodable, Hashable, Sendable {
 
 /// The spellings an addon uses for an immersive mix, in any free-text field. Shared by rows and
 /// streams: a row recognised as Atmos whose stream is not is the inconsistency that loses the mix.
-let addonAtmosHint = Pattern(#"atmos|dolby|eac3[_-]?joc|ec-?3"#, caseInsensitive: true)
+let addonAtmosHint = Pattern(#"atmos|dolby|eac3[_-]?joc|e-?ac-?3|ec-?3"#, caseInsensitive: true)
 
 // MARK: Stream
 

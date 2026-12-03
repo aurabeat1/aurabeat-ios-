@@ -376,7 +376,7 @@ final class AddonSourceTests: XCTestCase {
         let stream = try await XCTUnwrapAsync(await source().stream(trackId: "t1", tier: .lossless))
         XCTAssertEqual(stream.format.codec, "eac3-joc")
         XCTAssertTrue(stream.format.isDolbyAtmos)
-        XCTAssertEqual(stream.format.summary, "Dolby Atmos")
+        XCTAssertEqual(stream.format.summary, "E-AC-3 · 48 kHz")
         XCTAssertEqual(stream.format.isLossless, false)
         // DASH → an HLS playlist over the E-AC-3 representation, served by SourcePlaylistLoader.
         XCTAssertEqual(stream.url.scheme, "aurabeat-hls")

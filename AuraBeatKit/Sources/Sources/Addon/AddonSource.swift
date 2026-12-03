@@ -150,7 +150,7 @@ public final class AddonSource: MusicSource, @unchecked Sendable {
         let format = Self.format(of: answer, url: url, tierName: tierName)
         let playsAtmos = environment.deviceCodecs.playsDolbyAtmos
         let atmosAllowed = playsAtmos ? await environment.dolbyAtmosEnabled() : false
-        if ModuleSource.unplayable(format, atmosAllowed: atmosAllowed) {
+        if ModuleSource.unplayable(format, atmosAllowed: atmosAllowed) || (answer.isDolbyAtmos && !atmosAllowed) {
             let why = playsAtmos ? "which is switched off in Settings" : "which this device has no decoder for"
             SourcesLog.w("\(displayName): answered a \(tierName) request with \(format.summary), \(why) — passing")
             return nil
@@ -162,7 +162,8 @@ public final class AddonSource: MusicSource, @unchecked Sendable {
             origin: .addon,
             mimeType: answer.mimeType?.nonBlank,
             format: format,
-            durationSeconds: duration
+            durationSeconds: duration,
+            isDolbyAtmos: answer.isDolbyAtmos
         )
 
         // Said out loud rather than left to be sniffed: an addon serving HLS from an extensionless
@@ -260,6 +261,6 @@ public final class AddonSource: MusicSource, @unchecked Sendable {
     /// it would miss ``StreamFormat/isDolbyAtmos``; the free-text path maps it to `eac3-joc`.
     private static let audioCodecs: Set<String> = [
         "flac", "alac", "wav", "aiff", "mp3", "aac", "he-aac", "m4a", "mp4",
-        "ogg", "opus", "vorbis", "webm", "eac3-joc", "ec3-joc",
+        "ogg", "opus", "vorbis", "webm", "eac3", "ec-3", "eac3-joc", "ec3-joc", "ac3",
     ]
 }

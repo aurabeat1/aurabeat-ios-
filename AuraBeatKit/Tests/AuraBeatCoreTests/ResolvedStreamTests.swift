@@ -20,10 +20,12 @@ final class ResolvedStreamTests: XCTestCase {
     }
 
     func testDolbyAtmosIsADistinctPremiumCodec() {
-        let atmos = StreamFormat(codec: "eac3-joc")
+        let atmos = StreamFormat(codec: "eac3-joc", kbps: 768, sampleRateHz: 48_000, channels: 6)
         XCTAssertTrue(atmos.isDolbyAtmos)
+        XCTAssertTrue(StreamFormat(codec: "eac3").isDolbyAtmos)
+        XCTAssertTrue(StreamFormat(codec: "ec-3").isDolbyAtmos)
         XCTAssertEqual(atmos.isLossless, false)
-        XCTAssertEqual(atmos.summary, "Dolby Atmos")
+        XCTAssertEqual(atmos.summary, "E-AC-3 · 48 kHz · 768 kbps · 6 channels")
     }
 
     func testHiResIsLosslessAboveCDResolution() {
