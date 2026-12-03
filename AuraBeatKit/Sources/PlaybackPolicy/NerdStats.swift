@@ -168,7 +168,8 @@ public final class NerdStats: Observable, @unchecked Sendable {
 
     public static func isDolbyAtmosMime(_ mimeType: String?) -> Bool {
         guard let mimeType else { return false }
-        return mimeType.hasSuffix("eac3-joc") || mimeType.hasSuffix("eac3")
+        let lower = mimeType.lowercased()
+        return lower.hasSuffix("eac3-joc") || lower.hasSuffix("ec3-joc") || lower.hasSuffix("eac3") || lower.hasSuffix("ec-3")
     }
 
     /// The codec under its usual name rather than its MIME type.
@@ -182,8 +183,9 @@ public final class NerdStats: Observable, @unchecked Sendable {
         if lower.hasSuffix("alac") { return "ALAC" }
         if lower.hasSuffix("raw") { return "PCM" }
         if lower.hasSuffix("vorbis") { return "Vorbis" }
-        if lower.hasSuffix("eac3-joc") { return "E-AC-3 JOC" }
-        if lower.hasSuffix("eac3") { return "E-AC-3" }
+        if lower.hasSuffix("eac3-joc") || lower.hasSuffix("ec3-joc") { return "E-AC-3 JOC" }
+        if lower.hasSuffix("eac3") || lower.hasSuffix("ec-3") { return "E-AC-3" }
+        if lower.hasSuffix("ac3") { return "AC-3" }
         if let slash = mimeType.lastIndex(of: "/") { return mimeType[mimeType.index(after: slash)...].uppercased() }
         return mimeType.uppercased()
     }
