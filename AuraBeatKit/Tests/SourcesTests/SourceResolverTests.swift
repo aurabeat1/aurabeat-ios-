@@ -68,13 +68,14 @@ final class SourceResolverTests: XCTestCase {
         XCTAssertEqual(SourceResolver.preferred([plain, lossless], target: target, wantsLossless: true, atmosWanted: false), [lossless, plain])
     }
 
-    /// Lossless rows are preferred first when lossless is wanted, matching DesktopSourceRegistry.preferred.
-    func testPrefersLosslessRowOverImmersiveRowWhenLosslessIsWanted() throws {
+    /// Tidal publishes the immersive mix as its own row filed under LOW. Scored on that label it
+    /// sorts last and is never asked for; picking the row is the only way to hear it.
+    func testPrefersTheImmersiveRowOverALosslessOneWhenAtmosIsWanted() throws {
         guard let immersive = SourceQuality.immersive else { throw XCTSkip("needs Core's SourceQuality.dolby (requested change)") }
         let target = TrackMatcher.Target("Gehra Hua", "Shashwat Sachdev", durationSec: 362)
         let stereo = song("Gehra Hua", "Shashwat Sachdev", "6:02", quality: .lossless, id: "stereo")
         let atmos = song("Gehra Hua", "Shashwat Sachdev", "6:02", quality: immersive, id: "atmos")
-        XCTAssertEqual(SourceResolver.preferred([atmos, stereo], target: target, wantsLossless: true, atmosWanted: true), [stereo, atmos])
+        XCTAssertEqual(SourceResolver.preferred([stereo, atmos], target: target, wantsLossless: true, atmosWanted: true), [atmos, stereo])
     }
 
     func testIgnoresTheImmersiveRowWhenAtmosIsNotWanted() throws {
@@ -110,9 +111,9 @@ final class SourceResolverTests: XCTestCase {
         XCTAssertFalse(SourceResolver.worthSwapping(StreamFormat(codec: "aac", kbps: 320), playing: StreamFormat(codec: "opus")))
     }
 
-    func testLosslessSwapsOverAtmosAndNotViceVersa() {
-        XCTAssertTrue(SourceResolver.worthSwapping(StreamFormat(codec: "flac", bitDepth: 24), playing: StreamFormat(codec: "eac3-joc")))
-        XCTAssertFalse(SourceResolver.worthSwapping(StreamFormat(codec: "eac3-joc"), playing: StreamFormat(codec: "flac", bitDepth: 24)))
+    func testNeverSwapsAwayFromAnImmersiveMixThatIsAlreadyPlaying() {
+        XCTAssertFalse(SourceResolver.worthSwapping(StreamFormat(codec: "flac", bitDepth: 24), playing: StreamFormat(codec: "eac3-joc")))
+        XCTAssertTrue(SourceResolver.worthSwapping(StreamFormat(codec: "eac3-joc"), playing: StreamFormat(codec: "flac", bitDepth: 24)))
     }
 
     // MARK: Ranking two copies of the same recording
@@ -127,12 +128,12 @@ final class SourceResolverTests: XCTestCase {
         XCTAssertFalse(SourceResolver.isBetter(StreamFormat(codec: "mp4", kbps: 320), than: StreamFormat(codec: "flac")))
     }
 
-    /// Lossless outranks Dolby Atmos, matching DesktopSourceRegistry.betterOf.
-    func testRanksLosslessAboveDolbyAtmos() {
+    /// Immersive outranks bit-exact; with the lossless test first the Atmos rule was unreachable.
+    func testRanksAnImmersiveMixAboveALosslessCopy() {
         let atmos = StreamFormat(codec: "eac3-joc", sampleRateHz: 48_000)
         let flac = StreamFormat(codec: "flac", sampleRateHz: 96_000, bitDepth: 24)
-        XCTAssertTrue(SourceResolver.isBetter(flac, than: atmos))
-        XCTAssertFalse(SourceResolver.isBetter(atmos, than: flac))
+        XCTAssertTrue(SourceResolver.isBetter(atmos, than: flac))
+        XCTAssertFalse(SourceResolver.isBetter(flac, than: atmos))
     }
 
     func testAnythingBeatsNoStreamAtAll() {

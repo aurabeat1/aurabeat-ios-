@@ -396,11 +396,10 @@ final class QualityUpgradeLifecycleTests: XCTestCase {
         XCTAssertFalse(QualityUpgrade.worthSwapping(StreamFormat(codec: "aac"), over: StreamFormat(codec: "opus", kbps: 64)))
     }
 
-    /// Lossless outranks Atmos, while Atmos still beats lossy streams.
-    func testLosslessSwapsOverAtmosWhileAtmosBeatsLossy() {
+    /// A FLAC is a better copy and a worse mix once Atmos is what is playing.
+    func testNothingSwapsAwayFromAnImmersiveMix() {
         let atmos = StreamFormat(codec: "eac3-joc", kbps: 768)
-        XCTAssertTrue(QualityUpgrade.worthSwapping(StreamFormat(codec: "flac"), over: atmos))
-        XCTAssertFalse(QualityUpgrade.worthSwapping(atmos, over: StreamFormat(codec: "flac")))
+        XCTAssertFalse(QualityUpgrade.worthSwapping(StreamFormat(codec: "flac"), over: atmos))
         XCTAssertTrue(QualityUpgrade.worthSwapping(atmos, over: atmos))
         XCTAssertTrue(QualityUpgrade.worthSwapping(atmos, over: StreamFormat(codec: "opus", kbps: 160)))
     }

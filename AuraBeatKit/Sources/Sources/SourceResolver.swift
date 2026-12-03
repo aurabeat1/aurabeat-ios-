@@ -701,33 +701,37 @@ public final class SourceResolver: StreamResolving, @unchecked Sendable {
 
     /// The matching rows in the order worth opening. Length decides which recording first: when any
     /// candidate agrees with the runtime to within ``sameRecordingSec``, only those are eligible (a
-    /// 185 s DJ edit once beat the 180 s album track on the strength of the word `flac`). Then
-    /// lossless rows first when lossless is wanted. Stable throughout, so the matcher's confidence
-    /// order survives inside each tier.
+    /// 185 s DJ edit once beat the 180 s album track on the strength of the word `flac`). Then,
+    /// when immersive audio is wanted, the Atmos row first — a catalogue may publish the mix as its
+    /// own row, and picking the row is the only way to hear it. Then lossless between equals.
+    /// Stable throughout, so the matcher's confidence order survives inside each tier.
     public static func preferred(_ matches: [Song], target: TrackMatcher.Target, wantsLossless: Bool, atmosWanted: Bool) -> [Song] {
         let sameLength = matches.filter { TrackMatcher.withinSeconds($0, target, sameRecordingSec) }
         let eligible = sameLength.isEmpty ? matches : sameLength
+        if atmosWanted, let immersive = SourceQuality.immersive {
+            let immersiveFirst = eligible.filter { $0.sourceQuality == immersive } + eligible.filter { $0.sourceQuality != immersive }
+            if immersiveFirst.first?.sourceQuality == immersive { return immersiveFirst }
+        }
         guard wantsLossless else { return eligible }
         return eligible.filter { $0.sourceQuality == .lossless } + eligible.filter { $0.sourceQuality != .lossless }
     }
 
-    /// Whether `candidate` is a better rendition than `current`: lossless first, then Dolby Atmos,
-    /// then bitrate. Nil `current` is beaten by anything.
+    /// Whether `candidate` is a better rendition than `current`: immersive first (an Atmos stream
+    /// is E-AC-3 and answers `isLossless == false`, so testing lossless first made the Atmos rule
+    /// unreachable), then lossless, then bitrate. Nil `current` is beaten by anything.
     public static func isBetter(_ candidate: StreamFormat, than current: StreamFormat?) -> Bool {
         guard let current else { return true }
-        if candidate.isLossless != current.isLossless { return candidate.isLossless == true }
         if candidate.isDolbyAtmos != current.isDolbyAtmos { return candidate.isDolbyAtmos }
+        if candidate.isLossless != current.isLossless { return candidate.isLossless == true }
         return (candidate.kbps ?? 0) > (current.kbps ?? 0)
     }
 
-    /// Whether `candidate` is enough better than `playing` to be worth a seam in the audio.
-    /// Lossless always; Dolby Atmos over non-lossless; lossy only with a gain of
+    /// Whether `candidate` is enough better than `playing` to be worth a seam in the audio. Never
+    /// away from an immersive mix; lossless and Atmos always; lossy only with a gain of
     /// ``upgradeMinGainKbps`` (160 → 320 clears it; 128 → 192 does not). An unmeasured side is a no.
     public static func worthSwapping(_ candidate: StreamFormat, playing: StreamFormat?) -> Bool {
-        if candidate.isLossless == true { return true }
-        if playing?.isLossless == true { return false }
         if playing?.isDolbyAtmos == true, !candidate.isDolbyAtmos { return false }
-        if candidate.isDolbyAtmos { return true }
+        if candidate.isLossless == true || candidate.isDolbyAtmos { return true }
         guard let gained = candidate.kbps, let base = playing?.kbps else { return false }
         return gained - base >= upgradeMinGainKbps
     }
