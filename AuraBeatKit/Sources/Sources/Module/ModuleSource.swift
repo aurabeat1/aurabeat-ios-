@@ -219,7 +219,7 @@ public final class ModuleSource: MusicSource, @unchecked Sendable {
         }
         let text = (quality ?? "").uppercased()
         // Tidal's MAX endpoint names its Atmos HLS rendition EAC3_JOC; older answers say "Dolby Atmos".
-        if text.contains("ATMOS") || text.contains("EAC3_JOC") || text.contains("EC-3") { return "eac3-joc" }
+        if text.contains("ATMOS") || text.contains("DOLBY") || text.contains("EAC3") || text.contains("E-AC-3") || text.contains("EC-3") { return "eac3-joc" }
         if qualityTier(quality ?? "") == lossless { return "flac" }
         let ext = url.before("?").afterLast(".").lowercased()
         return audioExtensions.contains(ext) ? ext : nil

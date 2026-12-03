@@ -15,6 +15,7 @@ extension SourceQuality {
 extension ModuleSource {
     /// The three tiers every compatible module speaks, whatever it calls them on the way out:
     /// `LOSSLESS`, `FLAC 16-bit / 44.1kHz` and `hires-96` are one tier; `320kbps` and `HIGH` another.
+    public static let dolby = "DOLBY"
     public static let lossless = "LOSSLESS"
     public static let high = "HIGH"
     public static let low = "LOW"
@@ -30,6 +31,7 @@ extension ModuleSource {
     public static func qualityTier(_ label: String) -> String? {
         let text = label.uppercased()
         if text.nonBlank == nil { return nil }
+        if dolbyHints.contains(where: text.contains) { return dolby }
         if losslessHints.contains(where: text.contains) { return lossless }
         if lowHints.contains(where: text.contains) { return low }
         if highHints.contains(where: text.contains) { return high }
@@ -40,6 +42,8 @@ extension ModuleSource {
     static func sourceQuality(_ label: String) -> SourceQuality? {
         qualityTier(label).flatMap(SourceQuality.init(rawValue:))
     }
+
+    private static let dolbyHints = ["ATMOS", "DOLBY", "EAC3", "E-AC-3", "EC-3"]
 
     private static let losslessHints = ["LOSSLESS", "FLAC", "ALAC", "HI-RES", "HI_RES", "HIRES", "24-BIT", "16-BIT", "WAV"]
     private static let lowHints = ["LOW", "128", "96KBPS", "64"]
