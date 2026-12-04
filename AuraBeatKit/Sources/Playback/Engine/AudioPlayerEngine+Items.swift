@@ -100,7 +100,8 @@ extension AudioPlayerEngine {
             return false
         }
 
-        let mime = opened.declaredFormat?.mimeType ?? item.declaredFormat?.mimeType
+        let rawCodec = opened.declaredFormat?.codec ?? item.declaredFormat?.codec
+        let mime = rawCodec.map { $0.contains("/") ? $0 : "audio/\($0)" }
         let isAtmos = opened.declaredFormat?.isDolbyAtmos == true
             || item.declaredFormat?.isDolbyAtmos == true
             || mime?.lowercased() == "audio/eac3-joc"

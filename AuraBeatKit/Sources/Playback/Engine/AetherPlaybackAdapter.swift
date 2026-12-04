@@ -15,7 +15,7 @@ public final class AetherPlaybackAdapter {
 
     /// Stream routing decision for whether a source should be handed to `AetherEngine` instead of
     /// `AudioPlayerEngine`.
-    public static func shouldUseAetherEngine(for url: URL, mimeType: String?) -> Bool {
+    nonisolated public static func shouldUseAetherEngine(for url: URL, mimeType: String?) -> Bool {
         if let mime = mimeType?.split(separator: ";").first?.trimmingCharacters(in: .whitespaces).lowercased() {
             switch mime {
             case "audio/eac3", "audio/ec3", "audio/eac3-joc", "audio/ac3",

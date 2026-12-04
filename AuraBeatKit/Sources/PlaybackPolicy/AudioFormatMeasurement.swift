@@ -266,7 +266,7 @@ public enum AudioFormatMeasurement {
     /// Parses an MP4 `dec3` (`EC3SpecificBox`, ETSI TS 102 366 Annex F) payload or boxed `dec3`
     /// atom in an E-AC-3 magic cookie to verify whether Joint Object Coding (Dolby Atmos) is
     /// signalled via `flag_ec3_extension_type_a` and `complexity_index_type_a`.
-    static func dec3HasJOC(_ data: Data) -> Bool? {
+    public static func dec3HasJOC(_ data: Data) -> Bool? {
         let bytes = [UInt8](data)
         guard bytes.count >= 5 else { return nil }
 

@@ -1059,7 +1059,9 @@ final class PlayerController {
                 engine.binauralHeadphoneProfile = state.binaural
                 engine.avoidUnnecessaryTranscoding = state.avoidTranscode
             }
-            let mime = state.stats?.codec.map { "audio/\($0)" } ?? self?.currentStream?.format.mimeType
+            let streamMime = self?.currentStream?.mimeType
+                ?? self?.currentStream?.format.codec.map { $0.contains("/") ? $0 : "audio/\($0)" }
+            let mime = state.stats?.codec.map { "audio/\($0)" } ?? streamMime
             let isAtmos = self?.engine.signalPath == .spatialPassthrough
                 || state.stats?.codec == "ec-3"
                 || self?.currentStream?.format.isDolbyAtmos == true
