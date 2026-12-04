@@ -1,5 +1,6 @@
 import AuraBeatCore
 import Lyrics
+import PlaybackPolicy
 import Replay
 import Sources
 import SwiftUI
@@ -206,6 +207,61 @@ struct SettingsScreen: View {
             SettingsRow(symbol: "waveform.path.ecg", title: "Audio Output Quality",
                         subtitle: settings.audioOutputQuality.detail,
                         value: settings.audioOutputQuality.label) { pickingAudioOutputQuality = true }
+
+        case .dolbyOverview:
+            let diag = AudioPipelineDiagnostics.shared.current
+            SettingsRow(symbol: "hifispeaker.2.fill", title: "Dolby Atmos Overview",
+                        subtitle: "Detection, decoder, renderer & active channel layout",
+                        value: diag.atmosDetection.rawValue,
+                        badge: diag.eac3JOCAvailable ? "ATMOS" : nil) {
+                router.open(.dolbySpatial(.overview))
+            }
+        case .dolbyQuality:
+            SettingsRow(symbol: "dial.high.fill", title: "Dolby Quality",
+                        subtitle: "TrueHD Atmos, E-AC-3 JOC 768/448 kbps, E-AC-3, AC-3 & Stereo",
+                        value: settings.dolbyQuality.shortLabel) {
+                router.open(.dolbySpatial(.dolbyQuality))
+            }
+        case .dolbyDecoder:
+            SettingsRow(symbol: "cpu", title: "Audio Decoder",
+                        subtitle: "Automatic, FFmpeg, OpenJOC & Hardware selection",
+                        value: settings.audioDecoderMode.label) {
+                router.open(.dolbySpatial(.decoder))
+            }
+        case .dolbySpatialRenderer:
+            SettingsRow(symbol: "dot.radiowaves.left.and.right", title: "Spatial Renderer",
+                        subtitle: "Native, binaural headphones & multichannel speakers",
+                        value: settings.spatialRendererMode.label) {
+                router.open(.dolbySpatial(.spatialRenderer))
+            }
+        case .dolbyHeadphones:
+            SettingsRow(symbol: "airpodspro", title: "Headphone Spatial Audio",
+                        subtitle: "Binaural HRTF profile & head tracking",
+                        value: settings.binauralHeadphoneProfile.label) {
+                router.open(.dolbySpatial(.headphones))
+            }
+        case .dolbySpeakers:
+            SettingsRow(symbol: "hifispeaker.and.appletv.fill", title: "Speaker Configuration",
+                        subtitle: "2.0, 5.1, 7.1, 5.1.4 & 7.1.4 layout capabilities",
+                        value: settings.speakerLayout.label) {
+                router.open(.dolbySpatial(.speakers))
+            }
+        case .dolbyAudioOutput:
+            SettingsRow(symbol: "airplayaudio", title: "Audio Output",
+                        subtitle: "Active device, PCM bit depth & passthrough",
+                        value: AudioOutputStatus.shared.current.deviceName) {
+                router.open(.dolbySpatial(.audioOutput))
+            }
+        case .dolbyDiagnostics:
+            SettingsRow(symbol: "waveform.badge.magnifyingglass", title: "Dolby Diagnostics",
+                        subtitle: "Live stream, metadata, decoder & output telemetry") {
+                router.open(.dolbySpatial(.diagnostics))
+            }
+        case .dolbyAdvancedProcessing:
+            SettingsRow(symbol: "slider.horizontal.2.square", title: "Advanced Audio Processing",
+                        subtitle: "Lossless preservation, resampling & channel mapping") {
+                router.open(.dolbySpatial(.advancedProcessing))
+            }
 
         case .downloadQuality:
             SettingsRow(symbol: "arrow.down.circle", title: L10n.downloadQuality,

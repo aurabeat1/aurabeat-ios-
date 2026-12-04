@@ -138,6 +138,7 @@ struct OpenedAudio: @unchecked Sendable {
     /// Whether the open said what it opened (a ``PlayableItem/Source/resolvedAsset(_:)``): its
     /// `declaredFormat` then stands, nil included, over the item's.
     var settlesFormat = false
+    var httpHeaders: [String: String] = [:]
 }
 
 extension PlayableItem.Source {
@@ -153,10 +154,10 @@ extension PlayableItem.Source {
             return OpenedAudio(asset: try await factory(), loudnessDb: nil, declaredFormat: nil)
         case .stream(let factory):
             let stream = try await factory()
-            return OpenedAudio(asset: Self.asset(for: stream), loudnessDb: stream.loudnessDb, declaredFormat: Self.declared(stream))
+            return OpenedAudio(asset: Self.asset(for: stream), loudnessDb: stream.loudnessDb, declaredFormat: Self.declared(stream), httpHeaders: stream.headers)
         case .resolvedAsset(let factory):
             let (asset, stream) = try await factory()
-            return OpenedAudio(asset: asset, loudnessDb: stream?.loudnessDb, declaredFormat: stream.flatMap(Self.declared), settlesFormat: true)
+            return OpenedAudio(asset: asset, loudnessDb: stream?.loudnessDb, declaredFormat: stream.flatMap(Self.declared), settlesFormat: true, httpHeaders: stream?.headers ?? [:])
         }
     }
 

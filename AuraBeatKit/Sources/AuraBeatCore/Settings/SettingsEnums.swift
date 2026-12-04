@@ -305,3 +305,235 @@ public enum AudioOutputQuality: String, Codable, Hashable, Sendable, CaseIterabl
         44_100, 48_000, 88_200, 96_000, 176_400, 192_000, 352_800, 384_000,
     ]
 }
+
+// MARK: - Dolby & Spatial Audio / FFmpeg Engine Enums
+
+/// Preferred audio decoder selection for playback.
+public enum AudioDecoderMode: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case automatic = "AUTOMATIC"
+    case ffmpeg = "FFMPEG"
+    case openJOC = "OPENJOC"
+    case hardware = "HARDWARE"
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .automatic: return "Automatic (Recommended)"
+        case .ffmpeg: return "FFmpeg (libavcodec)"
+        case .openJOC: return "OpenJOC (E-AC-3 JOC)"
+        case .hardware: return "Hardware (AudioToolbox)"
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .automatic: return "Selects hardware AudioToolbox, OpenJOC for E-AC-3 JOC, or FFmpeg as needed"
+        case .ffmpeg: return "Uses FFmpeg libavcodec/libavformat for broad codec & lossless support"
+        case .openJOC: return "Clean-room E-AC-3 JOC object decoder & spatial renderer when compatible"
+        case .hardware: return "Uses Apple AudioToolbox hardware-accelerated decoders where available"
+        }
+    }
+}
+
+/// Spatial rendering strategy for Dolby Atmos and multichannel streams.
+public enum SpatialRendererMode: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case automatic = "AUTOMATIC"
+    case nativeOutput = "NATIVE_OUTPUT"
+    case binauralHeadphones = "BINAURAL_HEADPHONES"
+    case multichannelSpeakers = "MULTICHANNEL_SPEAKERS"
+    case customLayout = "CUSTOM_LAYOUT"
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .automatic: return "Automatic"
+        case .nativeOutput: return "Native Supported Output"
+        case .binauralHeadphones: return "Binaural Headphones"
+        case .multichannelSpeakers: return "Multichannel Speakers"
+        case .customLayout: return "Custom Speaker Layout"
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .automatic: return "Matches active route (AirPods Spatial, HDMI multichannel, or stereo)"
+        case .nativeOutput: return "Passes supported Atmos/multichannel directly to Apple Spatial Audio"
+        case .binauralHeadphones: return "Renders object/surround audio to binaural 2.0 for headphones"
+        case .multichannelSpeakers: return "Renders discrete surround channels to connected multichannel hardware"
+        case .customLayout: return "Targets your selected speaker layout when supported by hardware"
+        }
+    }
+}
+
+/// Supported speaker channel configurations.
+public enum SpeakerLayout: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case stereo2_0 = "STEREO_2_0"
+    case surround5_1 = "SURROUND_5_1"
+    case surround7_1 = "SURROUND_7_1"
+    case atmos5_1_4 = "ATMOS_5_1_4"
+    case atmos7_1_4 = "ATMOS_7_1_4"
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .stereo2_0: return "Stereo 2.0"
+        case .surround5_1: return "5.1 Surround"
+        case .surround7_1: return "7.1 Surround"
+        case .atmos5_1_4: return "5.1.4 Atmos"
+        case .atmos7_1_4: return "7.1.4 Atmos"
+        }
+    }
+
+    public var channelCount: Int {
+        switch self {
+        case .stereo2_0: return 2
+        case .surround5_1: return 6
+        case .surround7_1: return 8
+        case .atmos5_1_4: return 10
+        case .atmos7_1_4: return 12
+        }
+    }
+
+    public var hasHeightChannels: Bool {
+        switch self {
+        case .atmos5_1_4, .atmos7_1_4: return true
+        default: return false
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .stereo2_0: return "2 channels (Left, Right)"
+        case .surround5_1: return "6 channels (L, R, C, LFE, Ls, Rs)"
+        case .surround7_1: return "8 channels (L, R, C, LFE, Ls, Rs, Lrs, Rrs)"
+        case .atmos5_1_4: return "10 channels (5.1 bed + 4 height channels)"
+        case .atmos7_1_4: return "12 channels (7.1 bed + 4 height channels)"
+        }
+    }
+}
+
+/// Binaural HRTF rendering profile for headphone spatial playback.
+public enum BinauralHeadphoneProfile: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case appleSpatial = "APPLE_SPATIAL"
+    case openJOCSadieII = "OPENJOC_SADIE_II"
+    case studioNearfield = "STUDIO_NEARFIELD"
+    case off = "OFF"
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .appleSpatial: return "Apple Spatial Audio"
+        case .openJOCSadieII: return "OpenJOC (SADIE II HRTF)"
+        case .studioNearfield: return "Studio Nearfield"
+        case .off: return "Stereo Downmix (Off)"
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .appleSpatial: return "System spatializer for AirPods & compatible headphones"
+        case .openJOCSadieII: return "OpenJOC built-in SADIE II binaural HRTF rendering"
+        case .studioNearfield: return "Low-coloration nearfield virtual speaker rendering"
+        case .off: return "Standard ITU-R BS.775 stereo fold-down"
+        }
+    }
+}
+
+/// FFmpeg libswresample quality preset when sample-rate conversion is unavoidable.
+public enum AudioResamplingQuality: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case automatic = "AUTOMATIC"
+    case sincHigh = "SINC_HIGH"
+    case sincBest = "SINC_BEST"
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .automatic: return "Automatic"
+        case .sincHigh: return "High Precision (Sinc)"
+        case .sincBest: return "Mastering (Linear Phase)"
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .automatic: return "Matches source rate natively; resamples only when hardware requires"
+        case .sincHigh: return "Balanced libswresample Kaiser-windowed sinc filter"
+        case .sincBest: return "Maximum stopband attenuation for audiophile playback"
+        }
+    }
+}
+
+/// Selectable Dolby audio quality & format tier.
+public enum DolbyQuality: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case auto = "AUTO"
+    case atmosTrueHD = "ATMOS_TRUEHD"
+    case atmosEAC3JOC768 = "ATMOS_EAC3_JOC_768"
+    case atmosEAC3JOC448 = "ATMOS_EAC3_JOC_448"
+    case dolbyDigitalPlusEAC3 = "EAC3_SURROUND"
+    case dolbyDigitalAC3 = "AC3_SURROUND"
+    case dolbyStereo = "DOLBY_STEREO"
+
+    public var id: String { rawValue }
+
+    public var label: String {
+        switch self {
+        case .auto: return "Auto (Best Available)"
+        case .atmosTrueHD: return "Dolby TrueHD + Atmos"
+        case .atmosEAC3JOC768: return "Dolby Atmos (E-AC-3 JOC · 768 kbps)"
+        case .atmosEAC3JOC448: return "Dolby Atmos (E-AC-3 JOC · 448 kbps)"
+        case .dolbyDigitalPlusEAC3: return "Dolby Digital Plus (E-AC-3)"
+        case .dolbyDigitalAC3: return "Dolby Digital (AC-3)"
+        case .dolbyStereo: return "Dolby Stereo (2.0 Downmix)"
+        }
+    }
+
+    public var shortLabel: String {
+        switch self {
+        case .auto: return "Auto"
+        case .atmosTrueHD: return "TrueHD Atmos"
+        case .atmosEAC3JOC768: return "Atmos 768 kbps"
+        case .atmosEAC3JOC448: return "Atmos 448 kbps"
+        case .dolbyDigitalPlusEAC3: return "E-AC-3 5.1/7.1"
+        case .dolbyDigitalAC3: return "AC-3 5.1"
+        case .dolbyStereo: return "Stereo 2.0"
+        }
+    }
+
+    public var bitrateLabel: String {
+        switch self {
+        case .auto: return "Adaptive"
+        case .atmosTrueHD: return "Lossless (up to 18 Mbps)"
+        case .atmosEAC3JOC768: return "768 kbps"
+        case .atmosEAC3JOC448: return "448 kbps"
+        case .dolbyDigitalPlusEAC3: return "Up to 1024 kbps"
+        case .dolbyDigitalAC3: return "Up to 640 kbps"
+        case .dolbyStereo: return "2.0 Fold-down"
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .auto: return "Selects the highest Dolby tier supported by the stream and output route"
+        case .atmosTrueHD: return "Lossless Dolby TrueHD with Atmos objects via FFmpeg / AetherEngine"
+        case .atmosEAC3JOC768: return "High-bitrate E-AC-3 JOC spatial Atmos for streaming & headphones"
+        case .atmosEAC3JOC448: return "Standard E-AC-3 JOC spatial Atmos with lower bandwidth usage"
+        case .dolbyDigitalPlusEAC3: return "5.1 / 7.1 surround bed without height object metadata"
+        case .dolbyDigitalAC3: return "Legacy 5.1 Dolby Digital for universal optical/HDMI compatibility"
+        case .dolbyStereo: return "Clean 2-channel stereo downmix from Dolby surround streams"
+        }
+    }
+
+    public var requiresAtmos: Bool {
+        switch self {
+        case .atmosTrueHD, .atmosEAC3JOC768, .atmosEAC3JOC448:
+            return true
+        default:
+            return false
+        }
+    }
+}

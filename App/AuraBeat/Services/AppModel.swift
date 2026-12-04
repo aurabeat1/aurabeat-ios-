@@ -441,8 +441,8 @@ final class AppModel {
     func start() {
         guard !started else { return }
         started = true
-        Self.atmosSetting.value = settings.dolbyAtmos
-        trackers.append(ChangeTracker.track({ [settings] in settings.dolbyAtmos }) { on in Self.atmosSetting.value = on })
+        Self.atmosSetting.value = settings.dolbyAtmos && settings.dolbyQuality != .dolbyStereo
+        trackers.append(ChangeTracker.track({ [settings] in settings.dolbyAtmos && settings.dolbyQuality != .dolbyStereo }) { on in Self.atmosSetting.value = on })
         if let audioCache { _ = audioCache.followLimit(of: settings) }
         // The settings switch: off deletes the log file, on starts a fresh one.
         trackers.append(ChangeTracker.track({ [settings] in settings.keepDiagnosticLog }, initial: false) { on in

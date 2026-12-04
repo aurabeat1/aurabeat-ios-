@@ -19,6 +19,7 @@ extension AudioPlayerEngine {
         loadTask?.cancel()
         preloadTask?.cancel()
         active.clear()
+        stopAetherBackend()
         position = start
         isLoadingItem = true
         // Timed only when it is meant to play (a paused restore would time the listener), and a
@@ -44,6 +45,9 @@ extension AudioPlayerEngine {
             }
             do {
                 let opening = ContinuousClock.now
+                if try await self.tryOpenWithAetherBackend(item: item, source: source, joined: joined, at: start, generation: generation, deck: deck) {
+                    return
+                }
                 let entry = try await self.makeEntry(for: item, on: deck, source: source, joined: joined, preciselyTimed: start > 0)
                 guard generation == self.loadGeneration, deck === self.active else { return }
                 let opened = TrackLog.ms(since: opening)
@@ -72,6 +76,130 @@ extension AudioPlayerEngine {
                 self.isLoadingItem = false
                 self.updatePlayingState()
                 self.handleFailure(itemID: item.id, error: error)
+            }
+        }
+    }
+
+    /// Opens `item` via `AetherPlaybackAdapter` (FFmpeg) when the decoder policy or container
+    /// calls for it, with automatic fallback to `AVPlayer` when `decoderFallbackEnabled` is true.
+    private func tryOpenWithAetherBackend(
+        item: PlayableItem,
+        source: PlayableItem.Source?,
+        joined: AudioOpenFlight?,
+        at start: TimeInterval,
+        generation: Int,
+        deck: PlaybackDeck
+    ) async throws -> Bool {
+        let opened = try await openAudio(for: item, source: source, joined: joined)
+        try Task.checkCancellation()
+        guard generation == self.loadGeneration, deck === self.active else { return true }
+
+        let url = opened.asset.url
+        let scheme = url.scheme?.lowercased() ?? ""
+        guard scheme == "http" || scheme == "https" || scheme == "file" else {
+            return false
+        }
+
+        let mime = opened.declaredFormat?.mimeType ?? item.declaredFormat?.mimeType
+        let isAtmos = opened.declaredFormat?.isDolbyAtmos == true
+            || item.declaredFormat?.isDolbyAtmos == true
+            || mime?.lowercased() == "audio/eac3-joc"
+        let plan = FFmpegAudioBridge.resolveDecoderPlan(
+            url: url,
+            mimeType: mime,
+            isAtmosJOC: isAtmos,
+            preferredDecoder: audioDecoderMode,
+            fallbackEnabled: decoderFallbackEnabled,
+            spatialRenderer: spatialRendererMode,
+            speakerLayout: speakerLayout,
+            binauralProfile: binauralHeadphoneProfile,
+            avoidUnnecessaryTranscoding: avoidUnnecessaryTranscoding,
+            outputStatus: AudioOutputStatus.shared.current
+        )
+        guard plan.backend == .aetherFFmpeg else {
+            return false
+        }
+
+        let adapter = aetherAdapter ?? AetherPlaybackAdapter()
+        aetherAdapter = adapter
+        do {
+            try await adapter.load(url: url, httpHeaders: opened.httpHeaders, startPosition: start > 0 ? start : nil)
+            guard generation == self.loadGeneration, deck === self.active else {
+                adapter.stop()
+                return true
+            }
+            isUsingAetherBackend = true
+            adapter.setRate(rate)
+            adapter.setVolume(1)
+            if playWhenReady { adapter.play() } else { adapter.pause() }
+            position = start
+            if adapter.duration > 0 { duration = adapter.duration }
+            signalPath = isAtmos ? .spatialPassthrough : (plan.preservesBitExactLossless ? .bitTransparent : .processed)
+            isLoadingItem = false
+            AudioOutputStatus.shared.publishSink("FFmpeg (AetherEngine)")
+            AudioOutputStatus.shared.publishDecoder(plan.decoderLabel)
+            FFmpegAudioBridge.publishDiagnostics(
+                url: url,
+                mimeType: mime,
+                sampleRateHz: opened.declaredFormat?.sampleRateHz ?? item.declaredFormat?.sampleRateHz,
+                bitDepth: opened.declaredFormat?.bitDepth ?? item.declaredFormat?.bitDepth,
+                channels: opened.declaredFormat?.channels ?? item.declaredFormat?.channels,
+                isAtmosJOC: isAtmos,
+                decoderMode: audioDecoderMode,
+                fallbackEnabled: decoderFallbackEnabled,
+                spatialRenderer: spatialRendererMode,
+                speakerLayout: speakerLayout,
+                binauralProfile: binauralHeadphoneProfile,
+                avoidUnnecessaryTranscoding: avoidUnnecessaryTranscoding,
+                outputStatus: AudioOutputStatus.shared.current
+            )
+            updatePlayingState()
+            publishNowPlaying()
+            refreshUpcoming()
+            checkpoint()
+            return true
+        } catch {
+            adapter.stop()
+            isUsingAetherBackend = false
+            AudioPipelineDiagnostics.shared.recordError("FFmpeg open failed: \(error.localizedDescription)")
+            if decoderFallbackEnabled {
+                PlaybackLog.warning("FFmpeg backend failed for \(item.id), falling back to AVPlayer: \(error)", about: item.trackID, error: error)
+                return false
+            }
+            throw error
+        }
+    }
+
+    func stopAetherBackend() {
+        guard isUsingAetherBackend || aetherAdapter?.isLoaded == true else { return }
+        aetherAdapter?.stop()
+        isUsingAetherBackend = false
+        AudioOutputStatus.shared.publishSink("AVPlayer")
+    }
+
+    func syncAetherState() {
+        guard isUsingAetherBackend, let adapter = aetherAdapter, let item = currentItem else { return }
+        position = adapter.position
+        if adapter.duration > 0, abs(adapter.duration - duration) > 0.01 {
+            duration = adapter.duration
+            publishNowPlaying()
+        }
+        isPlaying = adapter.isPlaying
+        isBuffering = adapter.isBuffering
+        if let err = adapter.lastErrorMessage {
+            AudioPipelineDiagnostics.shared.recordError(err)
+        }
+        if adapter.hasEnded {
+            stopAetherBackend()
+            if let upcoming = upcomingItem {
+                openItem(upcoming, at: 0, reason: upcoming.id == item.id ? .repeated : .ended)
+            } else {
+                hasEnded = true
+                setPlayWhenReady(false)
+                isPlaying = false
+                publishNowPlaying()
+                checkpoint()
+                delegate?.audioPlayerEngine(self, didFinishQueueAfter: item)
             }
         }
     }

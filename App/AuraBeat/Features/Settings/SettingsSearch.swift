@@ -45,6 +45,9 @@ enum SettingsRowID: String, CaseIterable, Hashable {
     case account, listenTogether
     // Audio quality
     case source, onWifi, onMobileData, dolbyAtmos, directSourceStream, audioOutputQuality
+    // Dolby & Spatial Audio
+    case dolbyOverview, dolbyQuality, dolbyDecoder, dolbySpatialRenderer, dolbyHeadphones, dolbySpeakers,
+         dolbyAudioOutput, dolbyDiagnostics, dolbyAdvancedProcessing
     // Downloads
     case downloadQuality, downloadWifiOnly
     // Playback
@@ -167,6 +170,17 @@ enum SettingsCatalog {
                 row(.dolbyAtmos, L10n.dolbyAtmos, "surround", "e-ac-3"),
                 row(.directSourceStream, L10n.directSourceStream, L10n.directSourceStreamSubtitle, "addon", "lossless", "atmos", "youtube", "fallback"),
                 row(.audioOutputQuality, "Audio Output Quality", "pcm", "16-bit", "24-bit", "32-bit", "float", "dac", "sample rate"),
+            ]),
+            SettingsGroupSpec(id: "dolbySpatial", header: "Dolby & Spatial Audio", rows: [
+                row(.dolbyOverview, "Dolby Atmos Overview", "dolby", "atmos", "e-ac-3", "joc", "spatial"),
+                row(.dolbyQuality, "Dolby Quality", "dolby", "quality", "truehd", "768", "448", "eac3", "ac3", "atmos"),
+                row(.dolbyDecoder, "Audio Decoder", "ffmpeg", "openjoc", "audiotoolbox", "hardware", "fallback"),
+                row(.dolbySpatialRenderer, "Spatial Renderer", "binaural", "multichannel", "spatial", "native"),
+                row(.dolbyHeadphones, "Headphone Spatial Audio", "binaural", "sadie", "head tracking", "airpods"),
+                row(.dolbySpeakers, "Speaker Configuration", "2.0", "5.1", "7.1", "5.1.4", "7.1.4", "surround"),
+                row(.dolbyAudioOutput, "Audio Output", "passthrough", "hdmi", "airplay", "pcm", "dac"),
+                row(.dolbyDiagnostics, "Dolby Diagnostics", "codec", "sample rate", "bit depth", "metadata", "errors"),
+                row(.dolbyAdvancedProcessing, "Advanced Audio Processing", "lossless", "transcoding", "resampling", "channel mapping", "filter"),
             ]),
             SettingsGroupSpec(id: "downloads", header: L10n.downloads, rows: [
                 row(.downloadQuality, L10n.downloadQuality, "offline", "lossless"),

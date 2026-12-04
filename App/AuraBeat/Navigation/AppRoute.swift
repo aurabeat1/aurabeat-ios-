@@ -60,6 +60,19 @@ enum NetworkLibraryKind: String, Hashable, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// Sub-pages under the Dolby & Spatial Audio settings category.
+enum DolbySpatialPage: Hashable, CaseIterable {
+    case overview
+    case dolbyQuality
+    case decoder
+    case spatialRenderer
+    case headphones
+    case speakers
+    case audioOutput
+    case diagnostics
+    case advancedProcessing
+}
+
 /// A page pushed onto a tab's NavigationStack.
 ///
 /// Android drew every one of these as an overlay over the tab (`detail`, `showSettings`, …); on iOS
@@ -83,6 +96,7 @@ enum AppRoute: Hashable {
     case settings
     case equalizer
     case sources
+    case dolbySpatial(DolbySpatialPage)
     case account
     case discord
     case listenTogether

@@ -133,6 +133,40 @@ public final class AudioOutputStatus: Observable, @unchecked Sendable {
             }
         }
 
+        /// Whether `layout` is genuinely supported by the active hardware output route.
+        ///
+        /// Stereo 2.0 is always supported. 5.1/7.1 require at least 6/8 output channels on the route
+        /// (e.g., HDMI, DisplayPort, or AirPlay receiver), or binaural virtualization on headphones.
+        /// 5.1.4/7.1.4 require 10/12 discrete channels or a spatial-capable HDMI/AirPlay route.
+        public func supports(_ layout: SpeakerLayout) -> Bool {
+            let maxCh = max(maximumOutputChannels ?? 0, outputChannels ?? 2)
+            switch layout {
+            case .stereo2_0:
+                return true
+            case .surround5_1:
+                return maxCh >= 6 || routeKind == .hdmi || routeKind == .airPlay
+            case .surround7_1:
+                return maxCh >= 8 || routeKind == .hdmi
+            case .atmos5_1_4:
+                return maxCh >= 10 || (routeKind == .hdmi && maxCh >= 8)
+            case .atmos7_1_4:
+                return maxCh >= 12
+            }
+        }
+
+        /// Whether hardware spatial/Atmos passthrough is available on the active route.
+        public var passthroughAvailable: Bool {
+            let maxCh = max(maximumOutputChannels ?? 0, outputChannels ?? 2)
+            switch routeKind {
+            case .hdmi, .airPlay:
+                return maxCh > 2 || systemSpatialAudioEnabled
+            case .bluetooth, .wired:
+                return systemSpatialAudioEnabled
+            case .phone, .usb, .car, .other:
+                return false
+            }
+        }
+
         /// Resampling verdict comparing source sample rate to the active hardware rate.
         public func resamplingStatus(sourceRateHz: Int?) -> String {
             guard let sourceRateHz, sourceRateHz > 0, let hw = hardwareSampleRateHz, hw > 0 else {

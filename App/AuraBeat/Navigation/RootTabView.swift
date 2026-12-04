@@ -201,6 +201,8 @@ struct RouteDestination: View {
             EqualizerScreen()
         case .sources:
             SourcesScreen()
+        case .dolbySpatial(let page):
+            DolbySpatialDestinationView(page: page)
         case .account:
             AccountScreen()
         case .discord:

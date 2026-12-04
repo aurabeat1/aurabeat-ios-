@@ -1,6 +1,7 @@
 import AVFoundation
 import AuraBeatCore
 import Observation
+import PlaybackPolicy
 
 /// The playback engine: AVFoundation in place of the Android service's ExoPlayer pair.
 ///
@@ -158,6 +159,16 @@ public final class AudioPlayerEngine {
         }
     }
 
+    // MARK: - FFmpeg / Dolby & Spatial Settings
+
+    public var audioDecoderMode: AudioDecoderMode = .automatic
+    public var decoderFallbackEnabled: Bool = true
+    public var dolbyQuality: DolbyQuality = .auto
+    public var spatialRendererMode: SpatialRendererMode = .automatic
+    public var speakerLayout: SpeakerLayout = .stereo2_0
+    public var binauralHeadphoneProfile: BinauralHeadphoneProfile = .appleSpatial
+    public var avoidUnnecessaryTranscoding: Bool = true
+
     /// The item's animated covers for the lock screen (``NowPlayingAnimatedArtwork``): the app
     /// resolves its clips (Canvas on Wi-Fi terms; a square and a 3:4 tall one when the provider
     /// has both) and hands them in; the builder places each under the system's animated-artwork
@@ -190,6 +201,8 @@ public final class AudioPlayerEngine {
     @ObservationIgnored var active: PlaybackDeck
     @ObservationIgnored var standby: PlaybackDeck
     @ObservationIgnored var crossfade: CrossfadeController!
+    @ObservationIgnored var aetherAdapter: AetherPlaybackAdapter?
+    @ObservationIgnored var isUsingAetherBackend = false
     @ObservationIgnored var recovery = RecoveryLedger()
     @ObservationIgnored let processors: [PlaybackDeckID: PlaybackAudioProcessor]
     @ObservationIgnored var nowPlaying: NowPlayingPublishing?
@@ -287,6 +300,7 @@ public final class AudioPlayerEngine {
         silenceScans.removeAll()
         deckA.invalidate()
         deckB.invalidate()
+        stopAetherBackend()
         remoteCommands?.deactivate()
         nowPlaying?.publish(nil)
         nowPlaying?.publishPlaybackState(isPlaying: false, hasItem: false)
@@ -307,6 +321,7 @@ public final class AudioPlayerEngine {
                 let step: TimeInterval
                 do {
                     guard let engine = self else { return }
+                    engine.syncAetherState()
                     step = engine.crossfade.tick()
                 }
                 try? await Task.sleep(for: .seconds(step))
@@ -369,6 +384,13 @@ public final class AudioPlayerEngine {
         guard let item = currentItem else { return }
         setPlayWhenReady(true)
         hasEnded = false
+        if isUsingAetherBackend, let aether = aetherAdapter {
+            aether.play()
+            isPlaying = true
+            isBuffering = aether.isBuffering
+            publishNowPlaying()
+            return
+        }
         // Parked after its retries ran out (offline, say): the last attempt emptied the deck, so
         // there is nothing to resume. Play opens it again where it stopped, with a fresh budget.
         if active.current == nil, !isLoadingItem {
@@ -401,6 +423,17 @@ public final class AudioPlayerEngine {
         let target = min(max(time, 0), upper)
         position = target
         hasEnded = false
+        if isUsingAetherBackend, let aether = aetherAdapter {
+            Task { [weak self] in
+                await aether.seek(to: target)
+                self?.position = aether.position
+                self?.publishNowPlaying()
+                self?.checkpoint()
+            }
+            publishNowPlaying()
+            checkpoint()
+            return
+        }
         // Sought mid-song as it was opened, this entry's clock would be off from the sound for the
         // rest of the track. Opened afresh it walks its frames first: a silent wait, once per item.
         if target > 0, let item = currentItem, let entry = active.current, entry.item.id == item.id, !entry.isPreciselyTimed {
@@ -448,6 +481,7 @@ public final class AudioPlayerEngine {
         active.pause()
         active.clear()
         standby.retire(rate: rate)
+        stopAetherBackend()
         setPlayWhenReady(false)
         currentItem = nil
         upcomingItem = nil
@@ -535,6 +569,9 @@ public final class AudioPlayerEngine {
         let clamped = min(max(value, Self.speedRange.lowerBound), Self.speedRange.upperBound)
         endLiveSkip()
         storedRate = clamped
+        if isUsingAetherBackend {
+            aetherAdapter?.setRate(clamped)
+        }
         if !crossfade.isTransitioning {
             active.rate = clamped
             standby.rate = clamped
@@ -560,6 +597,14 @@ public final class AudioPlayerEngine {
     func pausePlayback() {
         endLiveSkip()
         setPlayWhenReady(false)
+        if isUsingAetherBackend {
+            aetherAdapter?.pause()
+            isPlaying = false
+            isBuffering = false
+            publishNowPlaying()
+            checkpoint()
+            return
+        }
         active.pause()
         crossfade.syncTransport()
         updatePlayingState()

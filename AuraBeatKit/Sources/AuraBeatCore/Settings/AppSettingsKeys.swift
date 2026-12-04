@@ -27,6 +27,19 @@ extension AppSettings {
         case directSourceStreamLegacy = "direct_source_stream"
         case directSourceStream = "direct_source_stream_mode"
         case audioOutputQuality = "audio_output_quality"
+        case dolbyQuality = "dolby_quality"
+        case audioDecoderMode = "audio_decoder_mode"
+        case decoderFallbackEnabled = "decoder_fallback_enabled"
+        case spatialRendererMode = "spatial_renderer_mode"
+        case speakerLayout = "speaker_layout"
+        case binauralHeadphoneProfile = "binaural_headphone_profile"
+        case headTrackingEnabled = "head_tracking_enabled"
+        case atmosPassthroughEnabled = "atmos_passthrough_enabled"
+        case preserveOriginalBitDepth = "preserve_original_bit_depth"
+        case avoidUnnecessaryTranscoding = "avoid_unnecessary_transcoding"
+        case ffmpegResamplingQuality = "ffmpeg_resampling_quality"
+        case ffmpegChannelMapping = "ffmpeg_channel_mapping"
+        case ffmpegAudioFiltering = "ffmpeg_audio_filtering"
         case spatialAudio = "spatial_audio"
         case spatialAudioWidthPercent = "spatial_audio_width_percent"
         case playbackSpeed = "playback_speed"
@@ -153,7 +166,9 @@ extension AppSettings {
                  .webdavUsername, .smbHost, .smbShare, .smbBasePath, .smbUsername, .lastfmUsername,
                  .lastfmEndpoint, .discordUsername, .discordName, .discordAvatar, .discordStatus,
                  .discordActivityType, .discordActivityName, .discordButton1Text,
-                 .discordButton2Text, .audioOutputQuality:
+                 .discordButton2Text, .audioOutputQuality, .dolbyQuality, .audioDecoderMode,
+                 .spatialRendererMode, .speakerLayout, .binauralHeadphoneProfile,
+                 .ffmpegResamplingQuality:
                 return .string
             default:
                 return .bool

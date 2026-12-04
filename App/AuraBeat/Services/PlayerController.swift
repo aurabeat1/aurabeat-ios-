@@ -1026,6 +1026,59 @@ final class PlayerController {
             for processor in self.processors { processor.apply(dsp, automix: settings.smartFadeEnabled) }
             self.engine.audioProcessingDidChange()
         })
+        struct DiagnosticsTrackKey: Equatable {
+            let stats: PlaybackStats?
+            let output: AudioOutputStatus.Snapshot
+            let dolbyQuality: DolbyQuality
+            let decoder: AudioDecoderMode
+            let fallback: Bool
+            let renderer: SpatialRendererMode
+            let layout: SpeakerLayout
+            let binaural: BinauralHeadphoneProfile
+            let avoidTranscode: Bool
+        }
+        trackers.append(ChangeTracker.track({ [weak self] in
+            DiagnosticsTrackKey(
+                stats: self?.engine.stats,
+                output: AudioOutputStatus.shared.current,
+                dolbyQuality: settings.dolbyQuality,
+                decoder: settings.audioDecoderMode,
+                fallback: settings.decoderFallbackEnabled,
+                renderer: settings.spatialRendererMode,
+                layout: settings.speakerLayout,
+                binaural: settings.binauralHeadphoneProfile,
+                avoidTranscode: settings.avoidUnnecessaryTranscoding
+            )
+        }) { [weak self] state in
+            if let engine = self?.engine {
+                engine.dolbyQuality = state.dolbyQuality
+                engine.audioDecoderMode = state.decoder
+                engine.decoderFallbackEnabled = state.fallback
+                engine.spatialRendererMode = state.renderer
+                engine.speakerLayout = state.layout
+                engine.binauralHeadphoneProfile = state.binaural
+                engine.avoidUnnecessaryTranscoding = state.avoidTranscode
+            }
+            let mime = state.stats?.codec.map { "audio/\($0)" } ?? self?.currentStream?.format.mimeType
+            let isAtmos = self?.engine.signalPath == .spatialPassthrough
+                || state.stats?.codec == "ec-3"
+                || self?.currentStream?.format.isDolbyAtmos == true
+            FFmpegAudioBridge.publishDiagnostics(
+                url: self?.currentStream?.url,
+                mimeType: mime,
+                sampleRateHz: state.stats?.sampleRateHz,
+                bitDepth: state.stats?.bitDepth,
+                channels: state.stats?.channels,
+                isAtmosJOC: isAtmos ? true : nil,
+                decoderMode: state.decoder,
+                fallbackEnabled: state.fallback,
+                spatialRenderer: state.renderer,
+                speakerLayout: state.layout,
+                binauralProfile: state.binaural,
+                avoidUnnecessaryTranscoding: state.avoidTranscode,
+                outputStatus: state.output
+            )
+        })
     }
 
     // MARK: - Notices

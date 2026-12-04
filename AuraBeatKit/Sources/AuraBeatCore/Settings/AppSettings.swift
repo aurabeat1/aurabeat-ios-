@@ -156,6 +156,71 @@ public final class AppSettings {
         didSet { write(.audioOutputQuality, audioOutputQuality.rawValue) }
     }
 
+    /// Preferred Dolby audio quality & format tier.
+    public var dolbyQuality: DolbyQuality = .auto {
+        didSet { write(.dolbyQuality, dolbyQuality.rawValue) }
+    }
+
+    /// Preferred audio decoder mode (Automatic, FFmpeg, OpenJOC, or Hardware AudioToolbox).
+    public var audioDecoderMode: AudioDecoderMode = .automatic {
+        didSet { write(.audioDecoderMode, audioDecoderMode.rawValue) }
+    }
+
+    /// Automatically fall back to an alternate decoder when the preferred decoder cannot handle a stream.
+    public var decoderFallbackEnabled: Bool = true {
+        didSet { write(.decoderFallbackEnabled, decoderFallbackEnabled) }
+    }
+
+    /// Preferred spatial renderer for Dolby Atmos and multichannel audio.
+    public var spatialRendererMode: SpatialRendererMode = .automatic {
+        didSet { write(.spatialRendererMode, spatialRendererMode.rawValue) }
+    }
+
+    /// Target speaker layout when multichannel or custom speaker rendering is active.
+    public var speakerLayout: SpeakerLayout = .stereo2_0 {
+        didSet { write(.speakerLayout, speakerLayout.rawValue) }
+    }
+
+    /// Binaural HRTF rendering profile for headphone spatial playback.
+    public var binauralHeadphoneProfile: BinauralHeadphoneProfile = .appleSpatial {
+        didSet { write(.binauralHeadphoneProfile, binauralHeadphoneProfile.rawValue) }
+    }
+
+    /// Head-tracking spatial audio on compatible Apple / OpenJOC headphone routes.
+    public var headTrackingEnabled: Bool = true {
+        didSet { write(.headTrackingEnabled, headTrackingEnabled) }
+    }
+
+    /// Prefer native spatial / bitstream passthrough when supported by the output route.
+    public var atmosPassthroughEnabled: Bool = true {
+        didSet { write(.atmosPassthroughEnabled, atmosPassthroughEnabled) }
+    }
+
+    /// Preserve source bit depth (16/24/32-bit) and sample rate whenever hardware allows.
+    public var preserveOriginalBitDepth: Bool = true {
+        didSet { write(.preserveOriginalBitDepth, preserveOriginalBitDepth) }
+    }
+
+    /// Avoid transcoding lossless FLAC, ALAC, WAV, and AIFF streams.
+    public var avoidUnnecessaryTranscoding: Bool = true {
+        didSet { write(.avoidUnnecessaryTranscoding, avoidUnnecessaryTranscoding) }
+    }
+
+    /// FFmpeg libswresample quality when sample-rate conversion is required.
+    public var ffmpegResamplingQuality: AudioResamplingQuality = .automatic {
+        didSet { write(.ffmpegResamplingQuality, ffmpegResamplingQuality.rawValue) }
+    }
+
+    /// Enable FFmpeg/OpenJOC channel mapping for non-stereo speaker layouts.
+    public var ffmpegChannelMapping: Bool = true {
+        didSet { write(.ffmpegChannelMapping, ffmpegChannelMapping) }
+    }
+
+    /// Enable FFmpeg libavfilter audio filtering stage when DSP/normalization is active.
+    public var ffmpegAudioFiltering: Bool = true {
+        didSet { write(.ffmpegAudioFiltering, ffmpegAudioFiltering) }
+    }
+
     /// The app's own stereo widening (not object-based spatial audio).
     public var spatialAudio: Bool = true {
         didSet { write(.spatialAudio, spatialAudio) }
@@ -916,6 +981,19 @@ public final class AppSettings {
         migrateDirectSourceStream()
         directSourceStream = readEnum(.directSourceStream, default: .always)
         audioOutputQuality = readEnum(.audioOutputQuality, default: .auto)
+        dolbyQuality = readEnum(.dolbyQuality, default: .auto)
+        audioDecoderMode = readEnum(.audioDecoderMode, default: .automatic)
+        decoderFallbackEnabled = readBool(.decoderFallbackEnabled, default: true)
+        spatialRendererMode = readEnum(.spatialRendererMode, default: .automatic)
+        speakerLayout = readEnum(.speakerLayout, default: .stereo2_0)
+        binauralHeadphoneProfile = readEnum(.binauralHeadphoneProfile, default: .appleSpatial)
+        headTrackingEnabled = readBool(.headTrackingEnabled, default: true)
+        atmosPassthroughEnabled = readBool(.atmosPassthroughEnabled, default: true)
+        preserveOriginalBitDepth = readBool(.preserveOriginalBitDepth, default: true)
+        avoidUnnecessaryTranscoding = readBool(.avoidUnnecessaryTranscoding, default: true)
+        ffmpegResamplingQuality = readEnum(.ffmpegResamplingQuality, default: .automatic)
+        ffmpegChannelMapping = readBool(.ffmpegChannelMapping, default: true)
+        ffmpegAudioFiltering = readBool(.ffmpegAudioFiltering, default: true)
         spatialAudio = readBool(.spatialAudio, default: true)
         spatialAudioWidthPercent = readInt(.spatialAudioWidthPercent, default: Self.defaultSpatialAudioWidthPercent)
         playbackSpeed = readFloat(.playbackSpeed, default: 1.0)

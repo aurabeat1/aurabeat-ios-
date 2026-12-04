@@ -32,13 +32,15 @@ final class SettingsSearchTests: XCTestCase {
 
     func testABlankQueryShowsEveryGroupInAndroidsOrder() {
         let groups = SettingsCatalog.groups(visibility: .init(), search: SettingsSearch(""))
-        XCTAssertEqual(groups.map(\.id), ["account", "audioQuality", "downloads", "playback", "appearance",
+        XCTAssertEqual(groups.map(\.id), ["account", "audioQuality", "dolbySpatial", "downloads", "playback", "appearance",
                                           "storage", "yourData", "miscellaneous", "language", "advanced"])
         XCTAssertEqual(groups.first?.rows.map(\.id), [.account, .listenTogether])
-        XCTAssertEqual(groups[1].rows.map(\.id), [.source, .onWifi, .onMobileData, .dolbyAtmos, .directSourceStream])
-        XCTAssertEqual(groups[3].rows.last?.id, .equalizer)
-        XCTAssertEqual(groups[5].rows.map(\.id), [.songCacheLimit, .clearSongCache, .clearImageCache])
-        XCTAssertEqual(groups[6].rows.map(\.id), [.replay, .workOutGenres, .exportData, .importData])
+        XCTAssertEqual(groups[1].rows.map(\.id), [.source, .onWifi, .onMobileData, .dolbyAtmos, .directSourceStream, .audioOutputQuality])
+        XCTAssertEqual(groups[2].rows.map(\.id), [.dolbyOverview, .dolbyQuality, .dolbyDecoder, .dolbySpatialRenderer, .dolbyHeadphones,
+                                                  .dolbySpeakers, .dolbyAudioOutput, .dolbyDiagnostics, .dolbyAdvancedProcessing])
+        XCTAssertEqual(groups[4].rows.last?.id, .equalizer)
+        XCTAssertEqual(groups[6].rows.map(\.id), [.songCacheLimit, .clearSongCache, .clearImageCache])
+        XCTAssertEqual(groups[7].rows.map(\.id), [.replay, .workOutGenres, .exportData, .importData])
     }
 
     /// Searching a group's header turns up the group entire.
