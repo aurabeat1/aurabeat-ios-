@@ -60,6 +60,9 @@ extension AudioPlayerEngine {
                 deck.rate = self.rate
                 deck.volume = 1
                 #if os(iOS)
+                if entry.content == .dolbyAtmos && self.atmosPassthroughEnabled && self.dolbyQuality != .dolbyStereo {
+                    self.audioSession?.allowMultichannelContent()
+                }
                 // Rate first, then play: on a USB DAC the session's rate is the DAC's, and asking
                 // once the deck plays would re-clock it under the track's opening.
                 self.audioSession?.trackSampleRate = entry.trackFormat.sampleRate
@@ -240,9 +243,14 @@ extension AudioPlayerEngine {
         )
         entry.isPreciselyTimed = isPrecise
         if entry.content == .dolbyAtmos {
-            // Let the system render the object mix spatially (multichannel out over HDMI/AirPlay,
-            // head-tracked on AirPods) rather than folding it to stereo first.
-            playerItem.allowedAudioSpatializationFormats = .monoStereoAndMultichannel
+            if atmosPassthroughEnabled && dolbyQuality != .dolbyStereo {
+                // Let the system render the object mix spatially (multichannel out over HDMI/AirPlay,
+                // head-tracked on AirPods) rather than folding it to stereo first.
+                playerItem.allowedAudioSpatializationFormats = .monoStereoAndMultichannel
+            } else {
+                // User requested Stereo 2.0 downmix or disabled spatial passthrough.
+                playerItem.allowedAudioSpatializationFormats = []
+            }
         }
         applySignalPath(to: entry, on: deck)
         if skipSilence {
@@ -258,6 +266,10 @@ extension AudioPlayerEngine {
     func desiredSignalPath(for entry: DeckEntry, on deck: PlaybackDeck) -> PlaybackSignalPath {
         switch entry.content {
         case .dolbyAtmos:
+            if !atmosPassthroughEnabled || dolbyQuality == .dolbyStereo {
+                let alters = deck.binding.processor?.altersSignal(for: entry.item, loudnessDb: entry.loudnessDb) ?? false
+                return alters ? .processed : .bitTransparent
+            }
             return .spatialPassthrough
         case .lossless:
             let alters = deck.binding.processor?.altersSignal(for: entry.item, loudnessDb: entry.loudnessDb) ?? false

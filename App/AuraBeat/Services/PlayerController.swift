@@ -1035,6 +1035,7 @@ final class PlayerController {
             let renderer: SpatialRendererMode
             let layout: SpeakerLayout
             let binaural: BinauralHeadphoneProfile
+            let passthrough: Bool
             let avoidTranscode: Bool
         }
         trackers.append(ChangeTracker.track({ [weak self] in
@@ -1047,6 +1048,7 @@ final class PlayerController {
                 renderer: settings.spatialRendererMode,
                 layout: settings.speakerLayout,
                 binaural: settings.binauralHeadphoneProfile,
+                passthrough: settings.atmosPassthroughEnabled,
                 avoidTranscode: settings.avoidUnnecessaryTranscoding
             )
         }) { [weak self] state in
@@ -1057,6 +1059,7 @@ final class PlayerController {
                 engine.spatialRendererMode = state.renderer
                 engine.speakerLayout = state.layout
                 engine.binauralHeadphoneProfile = state.binaural
+                engine.atmosPassthroughEnabled = state.passthrough
                 engine.avoidUnnecessaryTranscoding = state.avoidTranscode
             }
             let streamMime = self?.currentStream?.mimeType

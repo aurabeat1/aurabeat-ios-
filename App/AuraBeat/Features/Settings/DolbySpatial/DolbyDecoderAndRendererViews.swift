@@ -69,6 +69,9 @@ struct DolbyQualitySettingsView: View {
                         badge: badge
                     ) {
                         settings.dolbyQuality = quality
+                        if quality != .dolbyStereo {
+                            settings.dolbyAtmos = true
+                        }
                     }
                 }
             } header: {

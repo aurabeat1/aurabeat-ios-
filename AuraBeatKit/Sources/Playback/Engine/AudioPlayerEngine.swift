@@ -167,6 +167,7 @@ public final class AudioPlayerEngine {
     public var spatialRendererMode: SpatialRendererMode = .automatic
     public var speakerLayout: SpeakerLayout = .stereo2_0
     public var binauralHeadphoneProfile: BinauralHeadphoneProfile = .appleSpatial
+    public var atmosPassthroughEnabled: Bool = true
     public var avoidUnnecessaryTranscoding: Bool = true
 
     /// The item's animated covers for the lock screen (``NowPlayingAnimatedArtwork``): the app
@@ -613,6 +614,20 @@ public final class AudioPlayerEngine {
     }
 
     func updatePlayingState() {
+        if isUsingAetherBackend, let adapter = aetherAdapter {
+            let playing = adapter.isPlaying
+            if playing != isPlaying {
+                isPlaying = playing
+                if playing, let item = currentItem {
+                    recovery.itemBecameAudible(item.id)
+                    lastError = nil
+                }
+                publishNowPlaying()
+                checkpoint()
+            }
+            isBuffering = currentItem != nil && (isLoadingItem || adapter.isBuffering)
+            return
+        }
         let playing = active.isPlaying && active.current?.item.id == currentItem?.id
         // Not only on a change: a skip onto a preloaded item can go from playing to playing. And
         // only on a ready item: just after the skip the player still says it is playing, about an
